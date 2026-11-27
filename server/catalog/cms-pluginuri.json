@@ -2,9 +2,9 @@
     "_despre": "Copie a catalogului din andaxi-cms/config/plugins.php. Nu se editează de mână: php server/scripts/catalog-cms.php <andaxi-cms> > server/catalog/cms-pluginuri.json",
     "sursa": {
         "repo": "SilverName99/andaxi-cms",
-        "ramura": "claude/statistici",
-        "commit": "4d2feaa",
-        "generat_la": "2026-11-08T11:08:41Z"
+        "ramura": "claude/etapa1-cod-comun",
+        "commit": "c520701",
+        "generat_la": "2026-11-27T00:06:23Z"
     },
     "pluginuri": [
         {
@@ -220,6 +220,18 @@
             "portat": true
         },
         {
+            "cheie": "automatizari",
+            "nume": "Automatizări newsletter",
+            "descriere": "Fluxuri automate de emailuri: bun venit, coș abandonat, mulțumire după comandă, clienți inactivi; așteptări, ramuri „Dacă / altfel”, coduri de reducere unice, etichete și liste.",
+            "necesita": [
+                "newsletter"
+            ],
+            "bani": false,
+            "intern": false,
+            "client": false,
+            "portat": true
+        },
+        {
             "cheie": "chat_live",
             "nume": "Chat live",
             "descriere": "Fereastra de chat tawk.to pe site, pornită doar după acordul pentru cookie-uri.",
@@ -239,7 +251,7 @@
             "bani": true,
             "intern": false,
             "client": false,
-            "portat": false
+            "portat": true
         },
         {
             "cheie": "membri",
@@ -252,7 +264,7 @@
             "bani": true,
             "intern": false,
             "client": false,
-            "portat": false
+            "portat": true
         },
         {
             "cheie": "cereri_oferta",

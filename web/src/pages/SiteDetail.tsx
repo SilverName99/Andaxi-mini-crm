@@ -5,7 +5,7 @@ import {
   AlertTriangle, ArrowLeft, Award, Boxes, CalendarClock, Cloud, CreditCard, Database, Download, FileKey2,
   FileQuestion, FileSignature, Gift, HeartHandshake, Import, KeyRound, Landmark, LineChart, Link2, Mail, Megaphone,
   MessageCircle, Newspaper, Package, Pencil, PersonStanding, Puzzle, Save, ShoppingCart, Star, Tag, Ticket, Truck,
-  UserCircle, Users, type LucideIcon,
+  UserCircle, Users, Workflow, type LucideIcon,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useCatalogCms, useCheieLicente, useCrudMutation, useSite, useStareSites } from '../lib/queries';
@@ -59,6 +59,7 @@ const ASEZARE: Record<string, { grup: Grup; iconita: LucideIcon }> = {
   recenzii: { grup: 'Marketing', iconita: Star },
   newsletter: { grup: 'Marketing', iconita: Mail },
   campanii: { grup: 'Marketing', iconita: Megaphone },
+  automatizari: { grup: 'Marketing', iconita: Workflow },
   blog: { grup: 'Conținut', iconita: Newspaper },
   chat_live: { grup: 'Conținut', iconita: MessageCircle },
   conturi_clienti: { grup: 'Clienți', iconita: UserCircle },
