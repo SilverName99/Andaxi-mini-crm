@@ -10,7 +10,8 @@ import { Badge, Button, Card, CardTitle, ErrorBlock, Field, Input, LoadingBlock,
 import { formatDateTime } from '../lib/format';
 import { formatPret, perioada } from '../lib/preturi';
 import { cn } from '../lib/cn';
-import type { Cycle, PluginCuPret, PreturiCms } from '../lib/types';
+import { textActive, textSeOpresc } from '../lib/pluginuri';
+import type { Cycle, PluginCuPret, PreturiCms, SitePreturi } from '../lib/types';
 
 /** Ce ai schimbat la un plugin și încă n-ai salvat */
 interface Modificare {
@@ -68,9 +69,9 @@ function RandPlugin({
   const valoare = modificare ? modificare.text : plugin.pret === null ? '' : String(plugin.pret);
   const laImplicit = modificare ? modificare.implicit || pret === plugin.pretImplicit : !plugin.personalizat;
   return (
-    <li className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:gap-4">
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-1.5">
+    <li className="grid grid-cols-1 gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <p className="text-sm font-bold text-slate-800">{plugin.nume}</p>
           {plugin.client && <Badge className="bg-violet-100 text-violet-700">făcut pentru un client</Badge>}
           {plugin.bani && <Badge className="bg-emerald-100 text-emerald-700">bani</Badge>}
@@ -80,31 +81,63 @@ function RandPlugin({
             </span>
           )}
         </div>
-        <p className="break-all font-mono text-[11px] text-slate-400">{plugin.cheie}</p>
+        <p className="truncate font-mono text-[11px] text-slate-400" title={plugin.cheie}>{plugin.cheie}</p>
       </div>
-      <div className="flex shrink-0 items-center gap-2">
-        <div className="relative">
-          <Input
-            type="number"
-            min={0}
-            max={MAX}
-            step={1}
-            inputMode="numeric"
-            aria-label={`Prețul pentru ${plugin.nume}, euro pe lună`}
-            value={valoare}
-            onChange={(e) => onText(e.target.value)}
-            className={cn('w-28 pr-14 text-right', pret === undefined && 'border-red-300 focus:border-red-400')}
-          />
-          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">€/lună</span>
-        </div>
-        <span className="w-24 text-xs text-slate-400">
+      <div className="flex items-center justify-between gap-2 sm:justify-end">
+        <span className="whitespace-nowrap text-xs text-slate-400">
           {plugin.pretImplicit === null ? 'fără implicit' : `implicit ${formatPret(plugin.pretImplicit)} €`}
         </span>
-        <Button size="sm" variant="secondary" disabled={laImplicit} onClick={onImplicit}>
-          Implicit
-        </Button>
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <Input
+              type="number"
+              min={0}
+              max={MAX}
+              step={1}
+              inputMode="numeric"
+              aria-label={`Prețul pentru ${plugin.nume}, euro pe lună`}
+              value={valoare}
+              onChange={(e) => onText(e.target.value)}
+              className={cn('w-32 pr-14 text-right tabular-nums', pret === undefined && 'border-red-300 focus:border-red-400')}
+            />
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">€/lună</span>
+          </div>
+          <Button size="sm" variant="secondary" disabled={laImplicit} onClick={onImplicit}>
+            Implicit
+          </Button>
+        </div>
       </div>
     </li>
+  );
+}
+
+/** Pluginurile active ale unui site, ca pe CMS: „21 din 29”, cu cele care se opresc dedesubt */
+function ActiveSite({ site, total }: { site: SitePreturi; total: number }) {
+  return (
+    <>
+      <span className="whitespace-nowrap tabular-nums">
+        <strong className="font-semibold text-slate-800">{site.pluginuriActive}</strong>
+        <span className="text-slate-400"> din {total}</span>
+      </span>
+      {site.pluginuriSeOpresc > 0 && (
+        <span className="block whitespace-nowrap text-xs font-medium text-amber-700">{textSeOpresc(site.pluginuriSeOpresc)}</span>
+      )}
+    </>
+  );
+}
+
+/** Abonamentul ales pentru site, cu echivalentul lunar dacă nu e lunar */
+function AbonamentSite({ site }: { site: SitePreturi }) {
+  if (!site.subscription) return <span className="text-slate-400">—</span>;
+  const sub = site.subscription;
+  return (
+    <>
+      <span className="block font-medium text-slate-700">{sub.label}</span>
+      <span className="whitespace-nowrap">{formatPret(sub.amountEur)} €/{PE_CICLU[sub.cycle] ?? 'lună'}</span>
+      {sub.cycle !== 'MONTHLY' && (
+        <span className="whitespace-nowrap text-slate-400"> ({formatPret(sub.echivalentLunar)} €/lună)</span>
+      )}
+    </>
   );
 }
 
@@ -182,34 +215,39 @@ function Ecran({ data }: { data: PreturiCms }) {
     <>
       {error && <div className="mb-4"><ErrorBlock message={error} /></div>}
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      {/* editorul de prețuri pe toată lățimea; tabelul site-urilor dedesubt, alături doar pe ecranele foarte late */}
+      <div className="grid grid-cols-1 gap-5 min-[1600px]:grid-cols-[minmax(0,1fr)_minmax(0,40rem)]">
         <div className="flex min-w-0 flex-col gap-5">
           <Card>
             <CardTitle icon={<Home className="h-5 w-5" />} title="Taxa de bază" subtitle="Orice site o plătește, cu sau fără pluginuri" />
-            <Field
-              label="Găzduire și mentenanță pentru un site fără pluginuri (€/lună)"
-              hint={`Implicit ${formatPret(data.bazaImplicita)} €`}
-            >
-              <Input
-                type="number"
-                min={0}
-                max={MAX}
-                step={1}
-                inputMode="numeric"
-                value={bazaText}
-                onChange={(e) => setBaza(e.target.value)}
-                className={cn('w-40', bazaNoua === null && 'border-red-300')}
-              />
-            </Field>
-            <p className="mt-4 rounded-2xl bg-slate-50 p-3 text-sm text-slate-600">
-              Reduceri: {procent(data.reduceri.sase_luni)}% la plata la 6 luni, {procent(data.reduceri.anual)}% la plata anuală. Se
-              schimbă din{' '}
-              <Link to="/setari" className="font-semibold text-indigo-600 hover:underline">Setări</Link> → Prețuri pe utilizator — ERP
-              și CRM.
-            </p>
-            <p className="mt-2 text-xs text-slate-400">
-              {data.actualizatLa ? `Ultima salvare: ${formatDateTime(data.actualizatLa)}.` : 'Prețurile sunt încă cele implicite.'}
-            </p>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] md:items-start">
+              <Field
+                label="Găzduire și mentenanță pentru un site fără pluginuri (€/lună)"
+                hint={`Implicit ${formatPret(data.bazaImplicita)} €`}
+              >
+                <Input
+                  type="number"
+                  min={0}
+                  max={MAX}
+                  step={1}
+                  inputMode="numeric"
+                  value={bazaText}
+                  onChange={(e) => setBaza(e.target.value)}
+                  className={cn('w-40 tabular-nums', bazaNoua === null && 'border-red-300')}
+                />
+              </Field>
+              <div>
+                <p className="rounded-2xl bg-slate-50 p-3 text-sm text-slate-600">
+                  Reduceri: {procent(data.reduceri.sase_luni)}% la plata la 6 luni, {procent(data.reduceri.anual)}% la plata anuală. Se
+                  schimbă din{' '}
+                  <Link to="/setari" className="font-semibold text-indigo-600 hover:underline">Setări</Link> → Prețuri pe utilizator —
+                  ERP și CRM.
+                </p>
+                <p className="mt-2 text-xs text-slate-400">
+                  {data.actualizatLa ? `Ultima salvare: ${formatDateTime(data.actualizatLa)}.` : 'Prețurile sunt încă cele implicite.'}
+                </p>
+              </div>
+            </div>
           </Card>
 
           {categorii.map((c) => {
@@ -219,7 +257,11 @@ function Ecran({ data }: { data: PreturiCms }) {
             if (dinCategorie.length === 0) return null;
             return (
               <Card key={c.cheie || 'altele'}>
-                <CardTitle icon={<Tags className="h-5 w-5" />} title={c.nume} subtitle={`${dinCategorie.length} pluginuri`} />
+                <CardTitle
+                  icon={<Tags className="h-5 w-5" />}
+                  title={c.nume}
+                  subtitle={`${dinCategorie.length} ${dinCategorie.length === 1 ? 'plugin' : 'pluginuri'}`}
+                />
                 <ul className="divide-y divide-slate-100">
                   {dinCategorie.map((p) => (
                     <RandPlugin
@@ -242,7 +284,11 @@ function Ecran({ data }: { data: PreturiCms }) {
 
           {interne.length > 0 && (
             <Card>
-              <CardTitle icon={<Lock className="h-5 w-5" />} title="Interne ANDAXI (nu se arată nicăieri)" subtitle="Nu au preț și nu se facturează" />
+              <CardTitle
+                icon={<Lock className="h-5 w-5" />}
+                title="Interne ANDAXI (nu se arată nicăieri)"
+                subtitle="Nu au preț, nu se facturează și nu intră în numărul pluginurilor unui site"
+              />
               <ul className="flex flex-wrap gap-2">
                 {interne.map((p) => (
                   <li key={p.cheie}>
@@ -255,72 +301,116 @@ function Ecran({ data }: { data: PreturiCms }) {
         </div>
 
         <div className="min-w-0">
-          <Card className="xl:sticky xl:top-6">
+          <Card className="min-[1600px]:sticky min-[1600px]:top-6">
             <CardTitle
               icon={<Calculator className="h-5 w-5" />}
               title="Cât ar plăti fiecare site la prețurile de listă"
-              subtitle="Taxa de bază + pluginurile pornite; se recalculează pe loc, din prețurile de pe ecran"
+              subtitle={`Taxa de bază + pluginurile active (din ${data.pluginuriTotal}); se recalculează pe loc, din prețurile de pe ecran`}
             />
             {data.siteuri.length === 0 ? (
               <p className="text-sm text-slate-500">Niciun site încă.</p>
             ) : (
-              <div className="-mx-2 overflow-x-auto">
-                <table className="w-full min-w-[500px] text-left text-sm">
-                  <thead>
-                    <tr className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                      <th className="px-2 py-2">Site</th>
-                      <th className="px-2 py-2 text-right">Pluginuri pornite</th>
-                      <th className="px-2 py-2 text-right">Listă/lună</th>
-                      <th className="px-2 py-2 text-right">La 6 luni (pe lună)</th>
-                      <th className="px-2 py-2 text-right">Anual (pe lună)</th>
-                      <th className="px-2 py-2">Abonament afișat</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {data.siteuri.map((s) => {
-                      const { lunar, faraPret } = listaSite(s.pornite);
-                      return (
-                        <tr key={s.id} className="align-top">
-                          <td className="px-2 py-2">
-                            <Link to={`/site-uri/${s.id}`} title={s.slug} className="font-semibold text-slate-800 hover:text-indigo-600">
-                              {s.name}
-                            </Link>
-                          </td>
-                          <td className="px-2 py-2 text-right tabular-nums">{s.pluginuriPornite}</td>
-                          {lunar === null ? (
-                            <td colSpan={3} className="px-2 py-2 text-right text-xs text-amber-700">
-                              Fără preț: {faraPret.join(', ')}
-                            </td>
-                          ) : (
-                            <>
-                              <td className="px-2 py-2 text-right font-bold tabular-nums text-slate-900">{formatPret(lunar)} €</td>
-                              <td className="px-2 py-2 text-right tabular-nums">
-                                {formatPret(perioada(lunar, 'sase_luni', data.reduceri).echivalent)} €
-                              </td>
-                              <td className="px-2 py-2 text-right tabular-nums">
-                                {formatPret(perioada(lunar, 'anual', data.reduceri).echivalent)} €
-                              </td>
-                            </>
+              <>
+                {/* telefon: câte un bloc pe site */}
+                <ul className="divide-y divide-slate-100 sm:hidden">
+                  {data.siteuri.map((s) => {
+                    const { lunar, faraPret } = listaSite(s.pornite);
+                    return (
+                      <li key={s.id} className="flex flex-col gap-1 py-3 text-sm">
+                        <div className="flex items-baseline justify-between gap-3">
+                          <Link to={`/site-uri/${s.id}`} title={s.slug} className="min-w-0 font-semibold text-slate-800 hover:text-indigo-600">
+                            {s.name}
+                          </Link>
+                          {lunar !== null && (
+                            <span className="shrink-0 whitespace-nowrap font-bold tabular-nums text-slate-900">{formatPret(lunar)} €/lună</span>
                           )}
-                          <td className="px-2 py-2 text-xs text-slate-600">
-                            {s.subscription ? (
-                              <>
-                                <span className="block font-medium text-slate-700">{s.subscription.label}</span>
-                                {formatPret(s.subscription.amountEur)} €/{PE_CICLU[s.subscription.cycle] ?? 'lună'}
-                                {s.subscription.cycle !== 'MONTHLY' && (
-                                  <span className="text-slate-400"> ({formatPret(s.subscription.echivalentLunar)} €/lună)</span>
-                                )}
-                              </>
+                        </div>
+                        <p className="text-xs text-slate-500">
+                          {textActive({ active: s.pluginuriActive, total: data.pluginuriTotal })}
+                          {s.pluginuriSeOpresc > 0 && (
+                            <span className="font-medium text-amber-700"> · {textSeOpresc(s.pluginuriSeOpresc)}</span>
+                          )}
+                        </p>
+                        {lunar === null ? (
+                          <p className="text-xs text-amber-700">Fără preț: {faraPret.join(', ')}</p>
+                        ) : (
+                          <p className="text-xs tabular-nums text-slate-600">
+                            La 6 luni {formatPret(perioada(lunar, 'sase_luni', data.reduceri).echivalent)} €/lună · anual{' '}
+                            {formatPret(perioada(lunar, 'anual', data.reduceri).echivalent)} €/lună
+                          </p>
+                        )}
+                        <p className="text-xs text-slate-600">
+                          <span className="text-slate-400">Abonament afișat: </span>
+                          {s.subscription ? (
+                            <>
+                              {s.subscription.label}, {formatPret(s.subscription.amountEur)} €/{PE_CICLU[s.subscription.cycle] ?? 'lună'}
+                            </>
+                          ) : (
+                            'niciunul'
+                          )}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {/* de la sm în sus: tabel */}
+                <div className="-mx-2 hidden overflow-x-auto sm:block">
+                  <table className="w-full text-left text-sm">
+                    <thead>
+                      <tr className="whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-slate-400">
+                        <th className="px-2 py-2">Site</th>
+                        <th className="px-2 py-2 text-right">Active</th>
+                        <th className="px-2 py-2 text-right">Listă / lună</th>
+                        <th className="px-2 py-2 text-right" title="Echivalentul lunar la plata la 6 luni">6 luni / lună</th>
+                        <th className="px-2 py-2 text-right" title="Echivalentul lunar la plata anuală">Anual / lună</th>
+                        <th className="px-2 py-2">Abonament afișat</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {data.siteuri.map((s) => {
+                        const { lunar, faraPret } = listaSite(s.pornite);
+                        return (
+                          <tr key={s.id} className="align-top">
+                            <td className="px-2 py-2.5">
+                              <Link to={`/site-uri/${s.id}`} title={s.slug} className="font-semibold text-slate-800 hover:text-indigo-600">
+                                {s.name}
+                              </Link>
+                            </td>
+                            <td className="px-2 py-2.5 text-right">
+                              <ActiveSite site={s} total={data.pluginuriTotal} />
+                            </td>
+                            {lunar === null ? (
+                              <td colSpan={3} className="px-2 py-2.5 text-right text-xs text-amber-700">
+                                Fără preț: {faraPret.join(', ')}
+                              </td>
                             ) : (
-                              <span className="text-slate-400">—</span>
+                              <>
+                                <td className="whitespace-nowrap px-2 py-2.5 text-right font-bold tabular-nums text-slate-900">
+                                  {formatPret(lunar)} €
+                                </td>
+                                <td className="whitespace-nowrap px-2 py-2.5 text-right tabular-nums">
+                                  {formatPret(perioada(lunar, 'sase_luni', data.reduceri).echivalent)} €
+                                </td>
+                                <td className="whitespace-nowrap px-2 py-2.5 text-right tabular-nums">
+                                  {formatPret(perioada(lunar, 'anual', data.reduceri).echivalent)} €
+                                </td>
+                              </>
                             )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                            <td className="px-2 py-2.5 text-xs text-slate-600">
+                              <AbonamentSite site={s} />
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="mt-3 text-xs text-slate-400">
+                  Numărate ca pe CMS: activ = „pornit”; unul care „se oprește” nu e activ și nu intră în preț. Cele interne nu se
+                  numără.
+                </p>
+              </>
             )}
           </Card>
         </div>

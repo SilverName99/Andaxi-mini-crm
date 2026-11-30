@@ -4,7 +4,9 @@ import {
   AlertTriangle, Copy, ExternalLink, Globe, KeyRound, Pencil, Plus, RefreshCw, ShieldCheck, Trash2,
 } from 'lucide-react';
 import { api } from '../lib/api';
-import { keys, useAbonamenteClient, useCheieLicente, useClients, useCrudMutation, useSites, useStareSites } from '../lib/queries';
+import {
+  keys, useAbonamenteClient, useCatalogCms, useCheieLicente, useClients, useCrudMutation, useSites, useStareSites,
+} from '../lib/queries';
 import { PageHeader } from '../components/Layout';
 import {
   Badge, Button, Card, CardTitle, ConfirmDialog, EmptyState, ErrorBlock, Field, Input, LoadingBlock, Modal, Select,
@@ -12,6 +14,7 @@ import {
 } from '../components/ui';
 import { formatDateTime } from '../lib/format';
 import { formatPret } from '../lib/preturi';
+import { numaraPluginuri, textNumar } from '../lib/pluginuri';
 import type { CmsSite, Cycle, StareCheie, StareSite, Subscription } from '../lib/types';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -315,6 +318,7 @@ export function Sites() {
   const toast = useToast();
   const { data: sites = [], isLoading, error } = useSites();
   const { data: cheie } = useCheieLicente();
+  const { data: catalog } = useCatalogCms();
   const stari = useStareSites(sites.some((s) => s.domain));
   const [editing, setEditing] = useState<CmsSite | null | undefined>(undefined);
   const [deleting, setDeleting] = useState<CmsSite | null>(null);
@@ -353,7 +357,8 @@ export function Sites() {
         <div className="flex flex-col gap-2">
           {sites.map((site) => {
             const ultima = site.licenses[0];
-            const pornite = Object.keys(site.plugins).length;
+            // numărate ca pe CMS: activ = doar „pornit”, „se oprește” separat, fără cele interne
+            const numar = catalog ? textNumar(numaraPluginuri(site.plugins, catalog.pluginuri)) : null;
             return (
               <Card key={site.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
                 <Link to={`/site-uri/${site.id}`} className="min-w-0 flex-1">
@@ -364,7 +369,7 @@ export function Sites() {
                     {site.domain && <StareBadge stare={stari.data?.[site.id]} />}
                   </div>
                   <p className="mt-1 text-xs text-slate-500">
-                    {site.domain || 'fără domeniu'} · {pornite} {pornite === 1 ? 'plugin' : 'pluginuri'} active ·{' '}
+                    {site.domain || 'fără domeniu'} · {numar ? `pluginuri: ${numar}` : 'pluginuri: …'} ·{' '}
                     {ultima ? `licența v${ultima.version} din ${formatDateTime(ultima.issuedAt)}` : 'nicio licență emisă'}
                   </p>
                   {site.ultimaPreluare && (

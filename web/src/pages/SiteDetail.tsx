@@ -16,6 +16,7 @@ import {
 import { formatDateTime } from '../lib/format';
 import { cn } from '../lib/cn';
 import { dataScurta, formatPret } from '../lib/preturi';
+import { numaraPluginuri, textActive, textNumar, textSeOpresc } from '../lib/pluginuri';
 import type { CatalogCms, CmsSite, LicentaEmisa, PluginCms, StarePlugin } from '../lib/types';
 import { CopyButton, SiteForm, StareBadge, etichetaAbonament } from './Sites';
 
@@ -193,11 +194,13 @@ function LicentaGenerata({ site, licenta }: { site: CmsSite; licenta: LicentaEmi
 
 function GenereazaModal({
   site,
+  catalog,
   dirty,
   onSave,
   onClose,
 }: {
   site: CmsSite;
+  catalog: CatalogCms;
   dirty: boolean;
   onSave: () => Promise<CmsSite>;
   onClose: () => void;
@@ -214,8 +217,8 @@ function GenereazaModal({
       {emisa ? (
         <div className="flex flex-col gap-4 text-sm text-slate-600">
           <p>
-            Licența <strong>v{emisa.version}</strong> pentru <span className="font-mono">{site.slug}</span>, cu{' '}
-            {Object.keys(emisa.plugins).length} pluginuri active, a fost semnată.
+            Licența <strong>v{emisa.version}</strong> pentru <span className="font-mono">{site.slug}</span> (pluginuri:{' '}
+            {textNumar(numaraPluginuri(emisa.plugins, catalog.pluginuri))}) a fost semnată.
           </p>
           <div>
             <a href={`/api/sites/${site.id}/licente/${emisa.id}/licenta.json`} download="licenta.json">
@@ -458,7 +461,8 @@ export function SiteDetail() {
     JSON.stringify(Object.fromEntries(Object.entries(s).filter(([, v]) => v !== 'oprit').sort()));
   const dirty = curat(stari) !== curat(site.plugins);
   const ultima = site.licenses[0];
-  const active = Object.values(stari).filter((v) => v !== 'oprit').length;
+  // numărate ca pe CMS: activ = doar „pornit”, „se oprește” separat, fără cele interne
+  const numar = numaraPluginuri(stari, catalog.pluginuri);
   const cerute = new Set(site.cereriPluginuri.map((c) => c.plugin));
 
   const salveaza = async () => save.mutateAsync(stari);
@@ -506,9 +510,16 @@ export function SiteDetail() {
               title="Pluginuri"
               subtitle={`catalogul CMS de la ${catalog.sursa.commit}`}
               action={
-                <span className="whitespace-nowrap rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-700">
-                  {active} active din {catalog.pluginuri.length}
-                </span>
+                <div className="flex flex-col items-end gap-1">
+                  <span className="whitespace-nowrap rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-700">
+                    {textActive(numar)}
+                  </span>
+                  {numar.seOpresc > 0 && (
+                    <span className="whitespace-nowrap rounded-full bg-amber-100 px-3 py-0.5 text-xs font-bold text-amber-800">
+                      {textSeOpresc(numar.seOpresc)}
+                    </span>
+                  )}
+                </div>
               }
             />
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
@@ -535,12 +546,17 @@ export function SiteDetail() {
           {GRUPURI.map((grup) => {
             const dinGrup = catalog.pluginuri.filter((p) => asezare(p).grup === grup);
             if (dinGrup.length === 0) return null;
-            const activeGrup = dinGrup.filter((p) => (stari[p.cheie] ?? 'oprit') !== 'oprit').length;
+            const numarGrup = numaraPluginuri(stari, dinGrup);
             return (
               <section key={grup}>
                 <h2 className="mb-2 flex items-baseline gap-2 px-1 text-sm font-bold text-slate-700">
                   {grup}
-                  <span className="text-xs font-semibold text-slate-400">{activeGrup} din {dinGrup.length}</span>
+                  {numarGrup.total > 0 && (
+                    <span className="text-xs font-semibold text-slate-400">
+                      {textActive(numarGrup)}
+                      {numarGrup.seOpresc > 0 && <span className="text-amber-700"> · {textSeOpresc(numarGrup.seOpresc)}</span>}
+                    </span>
+                  )}
                 </h2>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
                   {dinGrup.map((plugin) => {
@@ -636,7 +652,7 @@ export function SiteDetail() {
           {createPortal(
           <div className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-3xl bg-slate-900 px-4 py-3 text-white shadow-soft sm:px-5">
             <p className="min-w-0 text-sm font-semibold">
-              Modificări nesalvate <span className="font-normal text-slate-300">· {active} active</span>
+              Modificări nesalvate <span className="font-normal text-slate-300">· {textNumar(numar)}</span>
             </p>
             <div className="flex shrink-0 gap-2">
               <Button size="sm" variant="ghost" className="text-slate-200 hover:bg-white/10" onClick={() => setStari(site.plugins)}>
@@ -653,7 +669,7 @@ export function SiteDetail() {
       )}
 
       {editing && <SiteForm site={site} onClose={() => setEditing(false)} />}
-      {generating && <GenereazaModal site={site} dirty={dirty} onSave={salveaza} onClose={() => setGenerating(false)} />}
+      {generating && <GenereazaModal site={site} catalog={catalog} dirty={dirty} onSave={salveaza} onClose={() => setGenerating(false)} />}
     </div>
   );
 }

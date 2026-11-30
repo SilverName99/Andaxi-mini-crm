@@ -56,18 +56,22 @@ Se schimbă din **Setări → Prețuri pluginuri CMS → Deschide prețurile**
 (`/setari/preturi-pluginuri`):
 
 - **Taxa de bază** (`Settings.cmsBaseFeeEur`);
-- câte un rând pe plugin, pe categorii (Produse și vânzare, Plăți și livrare,
-  Clienți și marketing, Conținut și comunitate, Analiză și legături): prețul,
-  prețul implicit și butonul **Implicit** (înapoi la prețul din cod). Un plugin
+- editorul prețurilor, pe toată lățimea: câte un rând pe plugin, pe categorii
+  (Produse și vânzare, Plăți și livrare, Clienți și marketing, Conținut și
+  comunitate, Analiză și legături) — numele și etichetele, cheia dedesubt, iar în
+  dreapta prețul implicit, prețul și butonul **Implicit** (înapoi la prețul din
+  cod); pe telefon prețul trece sub nume. Un plugin
   fără preț (unul nou din CMS, încă nestabilit) are eticheta **Fără preț**: nu apare
   pe andaxi.ro, iar pe site scrie „Preț la cerere”;
 - pluginurile **interne ANDAXI** (acum doar `migrare_wordpress`) sunt doar
   listate: nu au preț, nu se facturează și nu apar nicăieri în afara CRM-ului.
   Cele **făcute pentru un client** au preț și se arată ca oricare altul;
-- **Cât ar plăti fiecare site la prețurile de listă**: pentru fiecare site, câte
-  pluginuri are pornite, lista pe lună și echivalentul lunar la 6 luni și anual,
-  plus abonamentul ales pentru site. Se recalculează pe loc, din prețurile încă
-  nesalvate;
+- **Cât ar plăti fiecare site la prețurile de listă** (sub editor; alături de el
+  doar pe ecranele foarte late, de la 1600 px; pe telefon câte un bloc pe site):
+  pentru fiecare site, câte pluginuri are active („21 din 29”, plus „1 se oprește”
+  dacă e cazul, numărate ca mai jos), lista pe lună și echivalentul lunar la 6 luni
+  și anual, plus abonamentul ales pentru site. Se recalculează pe loc, din prețurile
+  încă nesalvate;
 - **Salvează prețurile** (bara „Modificări nesalvate”) le salvează pe toate
   deodată. Site-urile cu preluare automată le iau în cel mult 5 minute.
 
@@ -341,6 +345,12 @@ din secțiunea **Site-uri**.
 `LICENTA_SITE` din `.env`-ul site-ului; licența e legată de el și nu se mai poate
 schimba după prima licență) și notițe. Click pe un site → **Pluginuri și licență**:
 
+- **numărul pluginurilor**, la fel ca pe pagina „Pluginuri” a CMS-ului (sus pe card,
+  pe fiecare grup, în bara „Modificări nesalvate”, pe lista site-urilor și în
+  Setări → Prețuri pluginuri CMS): activ = doar **Pornit**; cele care **se opresc**
+  nu sunt active și se arată separat; cele interne ANDAXI (`migrare_wordpress`) nu
+  intră nici în total. Ex.: 21 pornite, 1 care se oprește și cel intern pornit, cu
+  un catalog de 30 → „21 active din 29 · 1 se oprește” (pe CMS: 21 din 29);
 - fiecare plugin din catalogul CMS-ului, cu starea lui: **Pornit**, **Se oprește**
   (nu începe nimic nou, termină ce e în curs) sau **Oprit** (dispare de pe site;
   datele nu se șterg). Pluginurile care ating bani se trec întâi pe „Se oprește”,
@@ -664,7 +674,8 @@ nou din catalog fără preț implicit apare „Fără preț” până îi pui un
 Tot la `npm test`:
 
 - `preturi-cms.test.ts`: fiecare plugin din catalog are un preț implicit (cel intern
-  0 și niciodată în afara CRM-ului), setul de referință (21 de pluginuri + baza = 250 €),
+  0 și niciodată în afara CRM-ului), numărarea ca pe CMS (21 active din 29 · 1 se
+  oprește), setul de referință (21 de pluginuri + baza = 250 €),
   exemplele regulii R, prețurile schimbate și cele lipsă, categoriile de rezervă și
   generatorul catalogului (`catalog-cms.php`, cu un `config/plugins.php` de probă;
   sărit fără PHP);

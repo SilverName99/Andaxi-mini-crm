@@ -668,7 +668,10 @@ export interface SitePreturi {
   id: string;
   name: string;
   slug: string;
-  pluginuriPornite: number;
+  /** Pluginurile active (doar „pornit”), numărate ca pe CMS: fără cele interne */
+  pluginuriActive: number;
+  /** Cele care „se opresc” (nu sunt active) */
+  pluginuriSeOpresc: number;
   /** Cheile pornite care se plătesc */
   pornite: string[];
   /** €/lună; null dacă vreun plugin pornit n-are preț */
@@ -683,5 +686,7 @@ export interface PreturiCms {
   actualizatLa: string | null;
   categorii: { cheie: string; nume: string }[];
   pluginuri: PluginCuPret[];
+  /** Câte pluginuri are catalogul, fără cele interne („N active din <total>”) */
+  pluginuriTotal: number;
   siteuri: SitePreturi[];
 }

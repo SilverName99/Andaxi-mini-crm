@@ -14,7 +14,8 @@ import { fileURLToPath } from 'node:url';
 import { catalogCms, type PluginCms } from './catalog-cms.js';
 import {
   BAZA_IMPLICITA, CATEGORIE_IMPLICITA, CATEGORII_IMPLICITE, PRETURI_IMPLICITE, categoriePlugin, categoriiCatalog,
-  obiectPreturi, perioada, pluginuriDePlata, preturiEfective, pretListaSite, stariDinJson, totalLista, type StarePreturi,
+  numaraPluginuri, obiectPreturi, perioada, pluginuriDePlata, preturiEfective, pretListaSite, stariDinJson, totalLista,
+  type StarePreturi,
 } from './preturi-cms.js';
 
 const catalog = catalogCms();
@@ -149,6 +150,26 @@ test('pluginurile de plata ale unui site: doar cele pornite, din catalog, care n
   assert.deepEqual(stariDinJson('{"blog":"pornit"}'), { blog: 'pornit' });
   assert.deepEqual(stariDinJson('nu e json'), {});
   assert.deepEqual(stariDinJson('[1,2]'), {});
+});
+
+test('numaratoarea ca pe CMS: doar „pornit” e activ, „se oprește” separat, fara cele interne in total', () => {
+  const catalog = catalogCms().pluginuri;
+  // site-ul din raport: 21 pornite + campanii se_opreste + cel intern pornit -> pe CMS „21 active din 29”
+  const referinta = [
+    'catalog', 'magazin', 'plata_stripe', 'plata_euplatesc', 'plata_bt', 'link_plata', 'erp', 'precomenzi', 'oferte_bbd',
+    'produse_promo', 'livrare_fan', 'cupoane', 'fidelitate', 'recenzii', 'newsletter', 'blog', 'chat_live',
+    'conturi_clienti', 'manechin', 'acorduri_gdpr', 'statistici',
+  ];
+  const stari: Record<string, string> = Object.fromEntries(referinta.map((k) => [k, 'pornit']));
+  stari.campanii = 'se_opreste';
+  stari.migrare_wordpress = 'pornit';
+  stari.disparut = 'pornit';
+  assert.equal(catalog.length, 30);
+  assert.deepEqual(numaraPluginuri(stari, catalog), { active: 21, seOpresc: 1, total: 29 });
+  assert.deepEqual(numaraPluginuri({}, catalog), { active: 0, seOpresc: 0, total: 29 });
+  // un plugin marcat neportat nu apare pe pagina CMS-ului, deci nici aici
+  const cuNeportat = [...catalog, { cheie: 'nou', intern: false, portat: false }];
+  assert.deepEqual(numaraPluginuri({ nou: 'pornit' }, cuNeportat), { active: 0, seOpresc: 0, total: 29 });
 });
 
 /* ------------------------------------------------- generatorul catalogului */

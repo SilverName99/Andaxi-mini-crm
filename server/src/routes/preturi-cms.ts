@@ -17,8 +17,8 @@ import { doarJson } from '../middleware/doar-json.js';
 import { round2 } from '../lib/rates.js';
 import { CYCLE_MONTHS, isCycle } from '../lib/cycles.js';
 import {
-  BAZA_IMPLICITA, PRETURI_IMPLICITE, categoriePlugin, categoriiCatalog, incarcaPreturi, pluginuriDePlata, stariDinJson,
-  totalLista,
+  BAZA_IMPLICITA, PRETURI_IMPLICITE, categoriePlugin, categoriiCatalog, incarcaPreturi, numaraPluginuri, pluginuriDePlata,
+  stariDinJson, totalLista,
 } from '../lib/preturi-cms.js';
 import { isoFaraMs } from '../lib/dates.js';
 
@@ -58,8 +58,13 @@ async function stareEcran() {
       pretImplicit: PRETURI_IMPLICITE[p.cheie] ?? null,
       personalizat: stare.suprascrise.has(p.cheie),
     })),
+    /** Câte pluginuri are catalogul, fără cele interne: „N active din <total>” */
+    pluginuriTotal: numaraPluginuri({}, stare.pluginuri).total,
     siteuri: sites.map((s) => {
-      const pornite = pluginuriDePlata(stariDinJson(s.plugins), stare);
+      const stari = stariDinJson(s.plugins);
+      const pornite = pluginuriDePlata(stari, stare);
+      // numarate ca pe CMS: doar „pornit" e activ; „se oprește" separat; fara cele interne
+      const numar = numaraPluginuri(stari, stare.pluginuri);
       // ca pe site: un abonament care nu (mai) e al clientului site-ului nu se arata
       const sub = s.subscription && s.clientId && s.subscription.clientId === s.clientId ? s.subscription : null;
       const luni = sub && isCycle(sub.cycle) ? CYCLE_MONTHS[sub.cycle] : 1;
@@ -67,7 +72,10 @@ async function stareEcran() {
         id: s.id,
         name: s.name,
         slug: s.slug,
-        pluginuriPornite: pornite.length,
+        /** Pluginurile active (doar „pornit”), ca pe CMS; fără cele interne */
+        pluginuriActive: numar.active,
+        /** Cele care „se opresc” (nu sunt active) */
+        pluginuriSeOpresc: numar.seOpresc,
         /** Cheile pornite care se platesc, ca ecranul sa poata recalcula din preturile nesalvate */
         pornite,
         totalLista: totalLista(pornite, stare),

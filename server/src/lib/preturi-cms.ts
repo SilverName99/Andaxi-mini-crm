@@ -225,6 +225,26 @@ export function pluginuriDePlata(stari: Record<string, string>, stare: Pick<Star
 }
 
 /**
+ * Cate pluginuri are un site, numarate exact ca pe pagina „Pluginuri" a CMS-ului
+ * (PaginaPluginuri::arata si ::categorii): doar cele din catalog care nu sunt
+ * interne (si nu sunt marcate neportate). `active` = cele „pornit" (pe CMS:
+ * „activ"); cele care „se opresc" nu sunt active, se numara separat; `total` =
+ * cate pluginuri are catalogul, fara cele interne. Ce nu mai e in catalog nu se
+ * numara.
+ */
+export function numaraPluginuri(
+  stari: Record<string, string>,
+  pluginuri: readonly Pick<PluginCms, 'cheie' | 'intern' | 'portat'>[],
+): { active: number; seOpresc: number; total: number } {
+  const numarate = pluginuri.filter((p) => !p.intern && p.portat !== false);
+  return {
+    active: numarate.filter((p) => stari[p.cheie] === 'pornit').length,
+    seOpresc: numarate.filter((p) => stari[p.cheie] === 'se_opreste').length,
+    total: numarate.length,
+  };
+}
+
+/**
  * Pretul de lista lunar al unui site cu aceste pluginuri pornite: baza + suma
  * pluginurilor. null daca vreunul (care nu e intern) nu are pret. Cheile interne
  * sau necunoscute nu se socotesc.

@@ -157,10 +157,15 @@ test('preturile pluginurilor: endpoint-ul public si ecranul din CRM', async (t) 
         pret: 10, pretImplicit: 10, personalizat: false,
       });
       assert.equal(r.json.pluginuri.find((p: { cheie: string }) => p.cheie === 'migrare_wordpress').intern, true);
+      // numarate ca pe CMS: 29 fara cel intern; „se oprește” nu e activ; cel intern nu se numara
+      assert.equal(r.json.pluginuriTotal, 29);
       const [gol, demo] = r.json.siteuri;
-      assert.deepEqual(gol, { id: gol.id, name: 'Gol', slug: 'gol', pluginuriPornite: 0, pornite: [], totalLista: 50, subscription: null });
+      assert.deepEqual(gol, {
+        id: gol.id, name: 'Gol', slug: 'gol', pluginuriActive: 0, pluginuriSeOpresc: 0, pornite: [], totalLista: 50, subscription: null,
+      });
       assert.deepEqual(demo.pornite, ['catalog', 'magazin']);
-      assert.equal(demo.pluginuriPornite, 2);
+      assert.equal(demo.pluginuriActive, 2);
+      assert.equal(demo.pluginuriSeOpresc, 1);
       assert.equal(demo.totalLista, 120);
       assert.deepEqual(demo.subscription, { label: 'Găzduire', amountEur: 2700, cycle: 'ANNUAL', echivalentLunar: 225 });
     });
