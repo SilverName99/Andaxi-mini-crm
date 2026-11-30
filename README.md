@@ -565,6 +565,9 @@ Limita pe site: 30 de cereri în 10 minute (apoi 429, cu `Retry-After`). Merge �
   clientului site-ului. `perioada`/`luni`: MONTHLY → `lunar`/1, SEMIANNUAL →
   `sase_luni`/6, ANNUAL → `anual`/12; `stare`: ACTIVE → `activ`, PAUSED →
   `suspendat`, CANCELLED → `anulat`; `valoare` și `echivalent_lunar` cu 2 zecimale;
+  `denumire` e denumirea abonamentului fără spații la capete, tăiată la 200 de
+  caractere („Abonament” dacă e goală): CMS-ul respinge tot răspunsul, cu prețuri
+  cu tot, pentru o denumire goală sau mai lungă;
 - `contact_email`: emailul firmei din Setări, sau `null`.
 
 În jurnal: `[abonament] preluare <slug> de la <ip>`.
@@ -585,7 +588,8 @@ Content-Type: application/json; charset=utf-8
 `tip` e `activare` (implicit; să fie pornit) sau `pastrare` (să nu fie oprit, pentru
 un plugin care „se oprește”); `mesaj` are cel mult 1000 de caractere, `cerut_de`
 (opțional) un nume de cel mult 120 și un email de cel mult 200 (emailul se
-folosește doar dacă arată a adresă). Textul pierde caracterele de control (în afară
+folosește doar dacă arată a adresă). Lungimile se numără în caractere, ca în CMS
+(un emoji e un singur caracter). Textul pierde caracterele de control (în afară
 de rândul nou). Corpul are cel mult 8 KB. Răspunsuri:
 
 | Situația | Răspuns |

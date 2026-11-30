@@ -4,9 +4,9 @@
  * de date, ca sa se poata testa direct.
  *
  * Tot ce vine de pe site (numele si emailul celui care cere, mesajul) e text
- * liber: se taie la lungimi fixe, pierde caracterele de control si e scapat
- * (escapeHtml) inainte sa intre in emailul HTML. Niciun link nu se face din
- * antetele cererii.
+ * liber: are lungimi maxime (numarate in caractere, ca in CMS), pierde
+ * caracterele de control si e scapat (escapeHtml) inainte sa intre in emailul
+ * HTML. Niciun link nu se face din antetele cererii.
  */
 import { z } from 'zod';
 import type { PluginCms } from './catalog-cms.js';
@@ -27,11 +27,20 @@ function curataRand(text: string): string {
   return curataText(text).replace(/\s+/g, ' ');
 }
 
+/**
+ * Lungimea in caractere (puncte de cod), ca mb_strlen/mb_substr din CMS: un emoji
+ * e un caracter, nu doua (cat ar numara .length in JavaScript). Altfel un mesaj
+ * taiat de CMS la 1000 de caractere ar putea fi refuzat aici.
+ */
+export function caractere(text: string): number {
+  return Array.from(text).length;
+}
+
 const text = (max: number, unRand: boolean) =>
   z
     .string()
     .transform(unRand ? curataRand : curataText)
-    .pipe(z.string().max(max));
+    .pipe(z.string().refine((s) => caractere(s) <= max, `Cel mult ${max} de caractere`));
 
 const FORMA_PLUGIN = /^[a-z0-9_]{1,40}$/;
 

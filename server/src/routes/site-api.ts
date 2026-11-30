@@ -176,6 +176,19 @@ const STARI_ABONAMENT: Record<string, 'activ' | 'suspendat' | 'anulat'> = {
   CANCELLED: 'anulat',
 };
 
+/** Cel mai lung nume de abonament pe care il primeste site-ul (CMS-ul refuza tot raspunsul peste) */
+const DENUMIRE_MAXIMA = 200;
+
+/**
+ * Numele abonamentului, cum il primeste site-ul: fara spatii la capete, cel mult
+ * 200 de caractere (CMS-ul respinge tot raspunsul, cu preturi cu tot, pentru un
+ * nume gol sau mai lung), „Abonament" daca denumirea e goala.
+ */
+export function denumireAbonament(label: string): string {
+  const curat = Array.from(label.trim()).slice(0, DENUMIRE_MAXIMA).join('').trim();
+  return curat || 'Abonament';
+}
+
 /**
  * Ce vede clientul sus pe pagina „Pluginuri" din adminul site-ului: preturile de
  * lista, abonamentul ales pentru site (doar daca e al clientului site-ului) si
@@ -205,7 +218,7 @@ siteApiRouter.get(
       abonament:
         alClientului && ciclu
           ? {
-              denumire: alClientului.label,
+              denumire: denumireAbonament(alClientului.label),
               valoare: round2(alClientului.amountEur),
               perioada: ciclu.perioada,
               luni: ciclu.luni,

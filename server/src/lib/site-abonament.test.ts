@@ -14,7 +14,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import type { AddressInfo } from 'node:net';
-import { cererePluginSchema, curataText, emailCerere, FINAL_EMAIL, type DateCerere } from './cereri-pluginuri.js';
+import { caractere, cererePluginSchema, curataText, emailCerere, FINAL_EMAIL, type DateCerere } from './cereri-pluginuri.js';
 import { escapeHtml } from './mailer.js';
 import { addDays, ziLocala } from './dates.js';
 
@@ -67,6 +67,12 @@ test('corpul cererii: forma pluginului, tipul, lungimile, caracterele de control
     assert.equal(cererePluginSchema.safeParse(rau).success, false, JSON.stringify(rau).slice(0, 60));
   }
   assert.equal(cererePluginSchema.safeParse({ plugin: 'blog', mesaj: ` ${'x'.repeat(1000)}\u0007 ` }).success, true, 'lungimea dupa curatare');
+  // lungimile in caractere, ca mb_substr din CMS: un emoji e un singur caracter
+  assert.equal(caractere('a😀ș'), 3);
+  const emoji = cererePluginSchema.safeParse({ plugin: 'blog', mesaj: '😀'.repeat(1000), cerut_de: { nume: '😀'.repeat(120), email: '' } });
+  assert.equal(emoji.success, true, '1000 de emoji in mesaj si 120 in nume trec');
+  assert.equal(cererePluginSchema.safeParse({ plugin: 'blog', mesaj: '😀'.repeat(1001) }).success, false);
+  assert.equal(cererePluginSchema.safeParse({ plugin: 'blog', cerut_de: { nume: '😀'.repeat(121) } }).success, false);
 });
 
 /* ------------------------------------------------------- rutele, cap-coada */
@@ -256,6 +262,17 @@ test('abonamentul pe site, GET /api/site/abonament, POST /api/site/cerere-plugin
         { perioada: r.json.abonament.perioada, luni: r.json.abonament.luni, valoare: r.json.abonament.valoare, stare: r.json.abonament.stare },
         { perioada: 'lunar', luni: 1, valoare: 250, stare: 'anulat' },
       );
+
+      // o denumire lunga sau doar cu spatii: CMS-ul ar respinge tot raspunsul (si preturile);
+      // site-ul primeste cel mult 200 de caractere, fara spatii la capete
+      await prisma.subscription.update({ where: { id: lunar.id }, data: { label: `  ${'Ă'.repeat(150)}${'😀'.repeat(100)}  ` } });
+      r = await abonament(cheie);
+      assert.equal(Array.from(r.json.abonament.denumire).length, 200);
+      assert.equal(r.json.abonament.denumire, `${'Ă'.repeat(150)}${'😀'.repeat(50)}`);
+      await prisma.subscription.update({ where: { id: lunar.id }, data: { label: '   ' } });
+      r = await abonament(cheie);
+      assert.equal(r.json.abonament.denumire, 'Abonament');
+      await prisma.subscription.update({ where: { id: lunar.id }, data: { label: 'Lunar' } });
 
       // abonamentul trecut intre timp la alt client: site-ul nu-l mai primeste
       await prisma.subscription.update({ where: { id: lunar.id }, data: { clientId: clientB.id } });

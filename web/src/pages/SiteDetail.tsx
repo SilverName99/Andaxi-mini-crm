@@ -280,7 +280,7 @@ function GenereazaModal({
 }
 
 /** Abonamentul pe care îl vede clientul sus pe pagina „Pluginuri” a site-ului, plus prețul de listă de acum */
-function AbonamentPeSite({ site }: { site: CmsSite }) {
+function AbonamentPeSite({ site, nume }: { site: CmsSite; nume: (cheie: string) => string }) {
   const sub = site.subscription;
   const luni = sub ? ({ MONTHLY: 1, SEMIANNUAL: 6, ANNUAL: 12 } as const)[sub.cycle] ?? 1 : 1;
   const lista = site.pretLista;
@@ -301,7 +301,7 @@ function AbonamentPeSite({ site }: { site: CmsSite }) {
           Preț de listă acum: <strong className="text-slate-800">{formatPret(lista.lunar)} €/lună</strong> (la 6 luni:{' '}
           {formatPret(lista.sase_luni.echivalent)} €/lună, anual: {formatPret(lista.anual.echivalent)} €/lună)
           {lista.faraPret.length > 0 && (
-            <span className="mt-1 block text-amber-700">Fără preț (nu intră în sumă): {lista.faraPret.join(', ')}</span>
+            <span className="mt-1 block text-amber-700">Fără preț (nu intră în sumă): {lista.faraPret.map(nume).join(', ')}</span>
           )}
         </p>
       </div>
@@ -564,7 +564,7 @@ export function SiteDetail() {
         </div>
 
         <div className="flex flex-col gap-5">
-          <AbonamentPeSite site={site} />
+          <AbonamentPeSite site={site} nume={nume} />
 
           <CereriPluginuri site={site} nume={nume} />
 
