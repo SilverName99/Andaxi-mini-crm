@@ -4,17 +4,26 @@ import {
   AlertTriangle, Copy, ExternalLink, Globe, KeyRound, Pencil, Plus, RefreshCw, ShieldCheck, Trash2,
 } from 'lucide-react';
 import { api } from '../lib/api';
-import { keys, useCheieLicente, useClients, useCrudMutation, useSites, useStareSites } from '../lib/queries';
+import { keys, useAbonamenteClient, useCheieLicente, useClients, useCrudMutation, useSites, useStareSites } from '../lib/queries';
 import { PageHeader } from '../components/Layout';
 import {
   Badge, Button, Card, CardTitle, ConfirmDialog, EmptyState, ErrorBlock, Field, Input, LoadingBlock, Modal, Select,
   Textarea, useToast,
 } from '../components/ui';
 import { formatDateTime } from '../lib/format';
-import type { CmsSite, StareCheie, StareSite } from '../lib/types';
+import { formatPret } from '../lib/preturi';
+import type { CmsSite, Cycle, StareCheie, StareSite, Subscription } from '../lib/types';
 import { useQueryClient } from '@tanstack/react-query';
 
 /* ------------------------------------------------------- formularul site-ului */
+
+const PE_CICLU: Record<Cycle, string> = { MONTHLY: 'lună', SEMIANNUAL: '6 luni', ANNUAL: 'an' };
+
+/** „Găzduire · 2.700 €/an (Suspendat)” */
+export function etichetaAbonament(s: Pick<Subscription, 'label' | 'amountEur' | 'cycle' | 'status'>): string {
+  const stare = s.status === 'PAUSED' ? ' (Suspendat)' : s.status === 'CANCELLED' ? ' (Anulat)' : '';
+  return `${s.label} · ${formatPret(s.amountEur)} €/${PE_CICLU[s.cycle] ?? 'lună'}${stare}`;
+}
 
 export function SiteForm({ site, onClose }: { site?: CmsSite | null; onClose: () => void }) {
   const toast = useToast();
@@ -24,8 +33,11 @@ export function SiteForm({ site, onClose }: { site?: CmsSite | null; onClose: ()
     domain: site?.domain ?? '',
     slug: site?.slug ?? '',
     clientId: site?.clientId ?? '',
+    // doar unul care e (inca) al clientului; altfel salvarea il scoate
+    subscriptionId: site?.subscription?.id ?? '',
     notes: site?.notes ?? '',
   });
+  const { data: abonamente = [] } = useAbonamenteClient(form.clientId);
   const [error, setError] = useState('');
   const mutation = useCrudMutation((data: typeof form) =>
     site ? api.put<CmsSite>(`/sites/${site.id}`, data) : api.post<CmsSite>('/sites', data),
@@ -59,9 +71,24 @@ export function SiteForm({ site, onClose }: { site?: CmsSite | null; onClose: ()
         <Field label="Client">
           <Select
             value={form.clientId}
-            onChange={(e) => set('clientId', e.target.value)}
+            // alt client: abonamentul ales nu mai e al lui
+            onChange={(e) => setForm((prev) => ({ ...prev, clientId: e.target.value, subscriptionId: '' }))}
             options={[{ value: '', label: '— fără client —' }, ...clients.map((c) => ({ value: c.id, label: c.company || c.name }))]}
           />
+        </Field>
+        <Field label="Abonamentul arătat pe site" hint="Clientul îl vede sus pe pagina „Pluginuri” din adminul site-ului.">
+          {form.clientId ? (
+            <Select
+              value={form.subscriptionId}
+              onChange={(e) => set('subscriptionId', e.target.value)}
+              options={[
+                { value: '', label: '— niciunul —' },
+                ...abonamente.map((s) => ({ value: s.id, label: etichetaAbonament(s) })),
+              ]}
+            />
+          ) : (
+            <Select disabled value="" onChange={() => undefined} options={[{ value: '', label: 'Alege întâi clientul.' }]} />
+          )}
         </Field>
         <Field label="Notițe">
           <Textarea value={form.notes} onChange={(e) => set('notes', e.target.value)} />

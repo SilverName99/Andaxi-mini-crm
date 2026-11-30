@@ -65,6 +65,11 @@ export interface Settings {
   crmTier3StorageGb: number;
   discountSemiannual: number;
   discountAnnual: number;
+  /** Taxa de bază a unui site CMS (găzduire și mentenanță fără pluginuri), €/lună fără TVA.
+   *  Se schimbă doar din „Prețuri pluginuri CMS”, nu din „Salvează setările”. */
+  cmsBaseFeeEur: number;
+  /** Ultima salvare a prețurilor pluginurilor (ISO); gol = niciodată */
+  cmsPricesUpdatedAt: string;
 }
 
 /** Detalierea pretului pentru abonamentele facturate pe utilizator */
@@ -282,6 +287,11 @@ export interface Task {
   chatClosed?: boolean;
   /** Mesajele discuției, pentru punctul de „mesaj nou" */
   messages?: { author: string; readByAdmin: boolean }[];
+  /** Cerere de plugin venită de pe un site CMS: site-ul, pluginul și ce vrea clientul */
+  cmsSiteId?: string | null;
+  pluginKey?: string | null;
+  /** activare (să fie pornit) · pastrare (să nu fie oprit) */
+  pluginAction?: string;
 }
 
 export interface RequestMessage {
@@ -542,10 +552,18 @@ export interface PluginCms {
   intern: boolean;
   client: boolean;
   portat: boolean;
+  /** Categoria (produse, plati, clienti, continut, analiza), dacă vine din CMS */
+  categorie?: string | null;
+  /** O frază pentru client; "" la cele interne */
+  scurt?: string;
+  /** „Ce poți face”: câteva rânduri scurte */
+  ce_poti_face?: string[];
 }
 
 export interface CatalogCms {
   sursa: { repo: string; ramura: string; commit: string; generat_la: string };
+  /** Categoriile, în ordinea de afișare; lipsesc la un catalog dintr-un CMS mai vechi */
+  categorii?: { cheie: string; nume: string }[];
   pluginuri: PluginCms[];
   pachete: Record<string, { nume: string; pluginuri: string[]; cel_putin_una_din: string[]; optionale: string[] }>;
   licente_dev: Record<string, string[]>;
@@ -576,6 +594,14 @@ export interface CmsSite {
   cheieSite: { exista: boolean; creataLa: string | null };
   /** Ultima preluare a licenței de către site (GET /api/site/licenta) */
   ultimaPreluare: { la: string; versiune: number | null; ip: string } | null;
+  /** Abonamentul arătat clientului pe pagina „Pluginuri” din adminul site-ului */
+  subscriptionId: string | null;
+  /** Doar dacă e al clientului site-ului (altfel site-ul nu-l primește) */
+  subscription: Pick<Subscription, 'id' | 'label' | 'amountEur' | 'cycle' | 'nextDueDate' | 'status'> | null;
+  /** Cererile de pluginuri trimise de pe site și încă nefinalizate */
+  cereriPluginuri: CererePlugin[];
+  /** Prețul de listă al pluginurilor pornite acum */
+  pretLista: PretLista;
   createdAt: string;
   updatedAt: string;
   /** Doar la salvare: licența semnată automat, dacă lista de pluginuri s-a schimbat */
@@ -598,4 +624,64 @@ export interface StareSite {
   mentenanta: string | null;
   eroare: string;
   verificatLa: string;
+}
+
+/* ──────────────────────────────────────────────── prețurile pluginurilor CMS ── */
+
+export interface CererePlugin {
+  taskId: string;
+  plugin: string;
+  tip: 'activare' | 'pastrare';
+  /** YYYY-MM-DD, ora României */
+  cerutLa: string;
+}
+
+export interface TotalPerioada {
+  total: number;
+  echivalent: number;
+}
+
+export interface PretLista {
+  /** Baza + pluginurile pornite care au preț, €/lună */
+  lunar: number;
+  sase_luni: TotalPerioada;
+  anual: TotalPerioada;
+  /** Pluginurile pornite fără preț (nu intră în sumă) */
+  faraPret: string[];
+}
+
+export interface PluginCuPret {
+  cheie: string;
+  nume: string;
+  categorie: string | null;
+  intern: boolean;
+  client: boolean;
+  bani: boolean;
+  /** Prețul de acum (€/lună) sau null dacă nu are */
+  pret: number | null;
+  pretImplicit: number | null;
+  /** Ai schimbat prețul față de cel implicit */
+  personalizat: boolean;
+}
+
+export interface SitePreturi {
+  id: string;
+  name: string;
+  slug: string;
+  pluginuriPornite: number;
+  /** Cheile pornite care se plătesc */
+  pornite: string[];
+  /** €/lună; null dacă vreun plugin pornit n-are preț */
+  totalLista: number | null;
+  subscription: { label: string; amountEur: number; cycle: Cycle; echivalentLunar: number } | null;
+}
+
+export interface PreturiCms {
+  bazaLunar: number;
+  bazaImplicita: number;
+  reduceri: { sase_luni: number; anual: number };
+  actualizatLa: string | null;
+  categorii: { cheie: string; nume: string }[];
+  pluginuri: PluginCuPret[];
+  siteuri: SitePreturi[];
 }

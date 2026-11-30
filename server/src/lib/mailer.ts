@@ -96,6 +96,19 @@ export async function trimiteTest(
   });
 }
 
+/**
+ * Textul scapat pentru HTML: orice valoare venita din afara (de pe un site, din
+ * portal) trece prin asta inainte sa intre intr-un email HTML.
+ */
+export function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 /** Sablon simplu, ca emailurile sa arate a ceva, nu a text gol */
 export function sablonEmail(titlu: string, randuri: string[], buton?: { text: string; url: string }): string {
   const corp = randuri.map((r) => `<p style="margin:0 0 10px;color:#334155">${r}</p>`).join('');

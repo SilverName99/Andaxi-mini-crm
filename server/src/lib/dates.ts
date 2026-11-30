@@ -25,6 +25,22 @@ export function today(now: Date = new Date()): string {
   return toIso(now);
 }
 
+/**
+ * Ziua calendaristica (YYYY-MM-DD) a unui moment intr-un fus orar anume, implicit
+ * cel al firmei: un task creat la 01:30 ora Romaniei e din ziua aceea, nu din ziua
+ * de dinainte (cum ar spune UTC).
+ */
+export function ziLocala(moment: Date = new Date(), fus = 'Europe/Bucharest'): string {
+  const parti = new Intl.DateTimeFormat('en-GB', { timeZone: fus, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(moment);
+  const parte = (tip: string) => parti.find((p) => p.type === tip)?.value ?? '';
+  return `${parte('year')}-${parte('month')}-${parte('day')}`;
+}
+
+/** ISO fara milisecunde: 2026-11-30T10:05:00Z */
+export function isoFaraMs(moment: Date = new Date()): string {
+  return moment.toISOString().replace(/\.\d{3}Z$/, 'Z');
+}
+
 export function addDays(value: string, days: number): string {
   const d = parseIso(value);
   d.setUTCDate(d.getUTCDate() + days);

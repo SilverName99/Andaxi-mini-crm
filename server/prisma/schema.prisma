@@ -97,6 +97,25 @@ model Settings {
   /// Unde ajung anuntarile despre cererile din portal; gol = companyEmail
   notifyEmail  String  @default("")
 
+  // ── Preturile pluginurilor CMS (Setari → Preturi pluginuri CMS) ────────────
+  /// Gazduirea si mentenanta unui site CMS fara niciun plugin, in EUR pe luna,
+  /// fara TVA. Pretul de lista al unui site = taxa asta + pluginurile pornite.
+  cmsBaseFeeEur      Int    @default(50)
+  /// Cand s-au salvat ultima data preturile (ISO, UTC); gol = niciodata
+  cmsPricesUpdatedAt String @default("")
+
+  updatedAt DateTime @updatedAt
+}
+
+/// Pretul de lista al unui plugin CMS, doar cand l-ai schimbat fata de cel
+/// implicit. Preturile implicite sunt in cod (server/src/lib/preturi-cms.ts);
+/// fara rand aici, pluginul are pretul implicit. EUR pe luna, fara TVA, intreg.
+model CmsPluginPrice {
+  /// Cheia pluginului din catalogul CMS-ului (ex. "magazin")
+  key       String   @id
+  priceEur  Int
+  /// Cine l-a schimbat ultima data (numele si emailul contului)
+  updatedBy String   @default("")
   updatedAt DateTime @updatedAt
 }
 
@@ -249,6 +268,8 @@ model Subscription {
 
   billingItems BillingItem[]
   documents    SubscriptionDocument[]
+  /// Site-urile CMS care arata abonamentul asta pe pagina „Pluginuri" din admin
+  cmsSites     CmsSite[]
 
   @@index([clientId])
   @@index([status])
@@ -378,6 +399,15 @@ model Task {
   /// Discutia cu clientul a fost inchisa de tine
   chatClosed  Boolean @default(false)
 
+  /// Cererile de pluginuri venite de pe un site CMS (POST /api/site/cerere-plugin):
+  /// site-ul, pluginul cerut si ce vrea clientul. Nu se vad in portalul clientului.
+  cmsSiteId    String?
+  cmsSite      CmsSite? @relation(fields: [cmsSiteId], references: [id], onDelete: SetNull)
+  /// Cheia pluginului cerut; null la task-urile obisnuite
+  pluginKey    String?
+  /// "activare" (sa fie pornit) | "pastrare" (sa nu fie oprit); gol la task-urile obisnuite
+  pluginAction String   @default("")
+
   messages RequestMessage[]
 
   createdAt DateTime @default(now())
@@ -385,6 +415,7 @@ model Task {
 
   @@index([done])
   @@index([dueDate])
+  @@index([cmsSiteId])
 }
 
 /// Un mesaj din discutia pe marginea unei cereri venite din portal
@@ -533,6 +564,14 @@ model CmsSite {
   notes    String  @default("")
   /// JSON {"<plugin>": "pornit" | "se_opreste" | "oprit"}; lipsa = oprit
   plugins  String  @default("{}")
+
+  /// Abonamentul pe care il vede clientul sus pe pagina „Pluginuri" din adminul
+  /// site-ului (GET /api/site/abonament). Trebuie sa fie al clientului site-ului;
+  /// altfel site-ul nu primeste niciun abonament.
+  subscriptionId String?
+  subscription   Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  /// Cererile de pluginuri trimise de pe site (task-uri)
+  tasks          Task[]
 
   /// Cheia cu care site-ul isi preia singur licenta (GET /api/site/licenta): doar
   /// SHA-256 al ei, hex; cheia insasi se arata o singura data, la generare. Gol = fara cheie.

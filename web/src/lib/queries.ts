@@ -4,7 +4,7 @@ import { numaraCereri } from './cereri';
 import type {
   BillingItem, CalendarData, Client, Dashboard, HourPackage, MonthlySheet, ReportData, Settings, Subscription,
   MonthlyDiscount, MonthlyDocument, SubscriptionUserChange, Task, WorkLog, ClientPortal, MonthlyApproval,
-  RequestThread, CatalogCms, CmsSite, StareCheie, StareSite,
+  RequestThread, CatalogCms, CmsSite, StareCheie, StareSite, PreturiCms,
 } from './types';
 
 /* Cheile de cache; invalidam larg dupa mutatii, aplicatia are volum mic de date */
@@ -29,6 +29,7 @@ export const keys = {
   catalogCms: ['catalog-cms'] as const,
   cheieLicente: ['cheie-licente'] as const,
   stareSites: ['stare-sites'] as const,
+  preturiCms: ['preturi-cms'] as const,
 };
 
 export function useDashboard() {
@@ -80,6 +81,15 @@ export function useSubscriptions(filters: { clientId?: string; status?: string }
   return useQuery({
     queryKey: keys.subscriptions(filters),
     queryFn: () => api.get<Subscription[]>(`/subscriptions${qs(filters)}`),
+  });
+}
+
+/** Abonamentele unui singur client; nimic cât timp nu e ales clientul */
+export function useAbonamenteClient(clientId: string) {
+  return useQuery({
+    queryKey: keys.subscriptions({ clientId }),
+    queryFn: () => api.get<Subscription[]>(`/subscriptions${qs({ clientId })}`),
+    enabled: Boolean(clientId),
   });
 }
 
@@ -201,6 +211,11 @@ export function useCatalogCms() {
 
 export function useCheieLicente() {
   return useQuery({ queryKey: keys.cheieLicente, queryFn: () => api.get<StareCheie>('/sites/cheie') });
+}
+
+/** Prețurile pluginurilor CMS (Setări → Prețuri pluginuri CMS) */
+export function usePreturiCms() {
+  return useQuery({ queryKey: keys.preturiCms, queryFn: () => api.get<PreturiCms>('/preturi-cms') });
 }
 
 /** Pingul site-urilor: la cerere și apoi la 5 minute, cât e pagina deschisă */

@@ -21,6 +21,13 @@ export const env = {
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean),
+  /** Originile (site-urile) care pot citi din browser preturile publice ale
+   *  pluginurilor CMS (GET /api/public/preturi-cms), separate prin virgula. Doar
+   *  citire, fara cookie-uri: nu sunt originile din CORS_ORIGINS. */
+  preturiOrigini: (process.env.PRETURI_ORIGINI ?? 'https://andaxi.ro,https://www.andaxi.ro')
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
   /** Durata token-ului de sesiune */
   sessionDays: Number(process.env.SESSION_DAYS ?? 30),
   /** Unde se salveaza fisierele incarcate (sigla). Trebuie sa fie in afara codului,

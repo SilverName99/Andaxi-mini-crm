@@ -106,6 +106,12 @@ SEED_NAME="Alexandru"
 SEED_DEMO="false"
 ```
 
+Opțional, `PRETURI_ORIGINI`: site-urile care pot citi din browser prețurile
+pluginurilor CMS (`GET /api/public/preturi-cms`), separate prin virgulă. Lipsă =
+`https://andaxi.ro,https://www.andaxi.ro`, deci de obicei nu trebuie scris. Doar
+citire, fără cookie-uri; **nu** pune andaxi.ro în `CORS_ORIGINS` (acolo ar primi
+acces la contul de administrare).
+
 ```bash
 mkdir -p /var/www/andaxi-crm/data
 npm run setup     # install + prisma generate + db push + creare cont
@@ -147,6 +153,22 @@ Certbot adaugă singur blocul HTTPS și redirecționarea de pe HTTP.
 cd /var/www/andaxi-crm
 bash deploy/deploy.sh
 ```
+
+**Prețurile pluginurilor CMS** (tabelul `CmsPluginPrice`, taxa de bază, abonamentul
+ales pe site, cererile de pluginuri pe task-uri): schimbarea bazei e doar de
+adăugare (coloane și un tabel noi, cu valori implicite), deci `npm run db:push` din
+`deploy.sh` trece fără întrebări și fără să piardă ceva. **nginx nu se schimbă**:
+`crm.andaxi.ro` trimite deja tot (inclusiv `/api/site/*` și `/api/public/*`) către
+aplicație, iar `client.andaxi.ro` rămâne limitat la portal (nu expune
+`/api/public`). Verificare după deploy:
+
+```bash
+curl -s https://crm.andaxi.ro/api/public/preturi-cms | head -c 200
+curl -s -o /dev/null -D - -H 'Origin: https://andaxi.ro' https://crm.andaxi.ro/api/public/preturi-cms | grep -i '^access-control'
+```
+
+Al doilea trebuie să arate doar `Access-Control-Allow-Origin: https://andaxi.ro`
+(niciun `Access-Control-Allow-Credentials`).
 
 ### 7. Domeniu separat pentru portalul clienților (opțional)
 

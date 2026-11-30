@@ -1,12 +1,13 @@
 /**
  * Site-uri: site-urile de pe CMS-ul Andaxi, pluginurile fiecaruia si licentele
- * semnate (licenta.json). Doar pentru contul de administrare (requireAuth in index.ts).
+ * semnate (licenta.json). Doar pentru contul de administrare (requireAuth in app.ts).
  */
-import { Router, type NextFunction, type Request, type Response } from 'express';
+import { Router } from 'express';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../prisma.js';
 import { asyncHandler, HttpError } from '../middleware/errors.js';
+import { doarJson } from '../middleware/doar-json.js';
 import { CLIENT_REF } from '../lib/selects.js';
 import { catalogCms, cheiCatalog } from '../lib/catalog-cms.js';
 import { cheiePrivata, genereazaPereche, stareCheie } from '../lib/licenta-chei.js';
@@ -16,21 +17,12 @@ import {
 } from '../lib/licenta.js';
 import { pingSite } from '../lib/ping-site.js';
 import { genereazaCheieSite, pluginuriCanonice } from '../lib/site-api.js';
+import { incarcaPreturi, pretListaSite, type StarePreturi } from '../lib/preturi-cms.js';
+import { ziLocala } from '../lib/dates.js';
 
 export const sitesRouter = Router();
 
-/**
- * Ca restul aplicatiei, ne bazam pe cookie-ul SameSite=Lax si pe CORS; aici in
- * plus cerem ca orice POST/PUT/PATCH sa fie JSON. Un formular de pe alt site nu
- * poate trimite application/json fara preflight, iar preflight-ul il opreste CORS-ul.
- */
-function doarJson(req: Request, _res: Response, next: NextFunction): void {
-  if (['POST', 'PUT', 'PATCH'].includes(req.method) && !req.is('application/json')) {
-    next(new HttpError(415, 'Cererea trebuie trimisa ca JSON'));
-    return;
-  }
-  next();
-}
+// orice POST/PUT/PATCH doar ca JSON (vezi doarJson)
 sitesRouter.use(doarJson);
 
 const stareSchema = z.enum(STARI);
@@ -58,9 +50,21 @@ const siteSchema = z.object({
     .toLowerCase()
     .regex(SLUG_SITE, 'Slug-ul are doar litere mici, cifre si „-" (ex. biovitality)'),
   clientId: z.string().nullable().optional(),
+  /** Abonamentul aratat clientului pe pagina „Pluginuri" a site-ului; "" sau null = niciunul */
+  subscriptionId: z.string().nullable().optional(),
   notes: z.string().default(''),
   plugins: z.record(stareSchema).default({}),
 });
+
+const ABONAMENT_STRAIN = 'Abonamentul ales nu e al clientului site-ului.';
+
+/** Abonamentul ales trebuie sa existe si sa fie al clientului site-ului; intoarce id-ul sau null */
+async function verificaAbonament(subscriptionId: string | null | undefined, clientId: string | null): Promise<string | null> {
+  if (!subscriptionId) return null;
+  const sub = await prisma.subscription.findUnique({ where: { id: subscriptionId }, select: { clientId: true } });
+  if (!sub || !clientId || sub.clientId !== clientId) throw new HttpError(400, ABONAMENT_STRAIN);
+  return subscriptionId;
+}
 
 function verificaPluginuri(plugins: Record<string, StarePlugin>): Record<string, StarePlugin> {
   const cunoscute = new Set(cheiCatalog());
@@ -149,6 +153,13 @@ sitesRouter.get(
 const SITE_INCLUDE = {
   client: { select: CLIENT_REF },
   licenses: { orderBy: { version: 'desc' as const } },
+  subscription: { select: { id: true, clientId: true, label: true, amountEur: true, cycle: true, nextDueDate: true, status: true } },
+  /** Cererile de pluginuri inca deschise, venite de pe site */
+  tasks: {
+    where: { done: false, pluginKey: { not: null } },
+    orderBy: { createdAt: 'asc' as const },
+    select: { id: true, pluginKey: true, pluginAction: true, createdAt: true },
+  },
 };
 
 type SiteCuLicente = Awaited<ReturnType<typeof gasesteSite>>;
@@ -157,7 +168,10 @@ async function gasesteSite(id: string) {
   return prisma.cmsSite.findUniqueOrThrow({ where: { id }, include: SITE_INCLUDE });
 }
 
-function siteDto(site: SiteCuLicente) {
+function siteDto(site: SiteCuLicente, preturi: StarePreturi) {
+  const plugins = citestePluginuri(site.plugins);
+  // ca pe site: un abonament care nu (mai) e al clientului site-ului nu se arata
+  const sub = site.subscription && site.clientId && site.subscription.clientId === site.clientId ? site.subscription : null;
   return {
     id: site.id,
     name: site.name,
@@ -166,7 +180,20 @@ function siteDto(site: SiteCuLicente) {
     clientId: site.clientId,
     client: site.client,
     notes: site.notes,
-    plugins: citestePluginuri(site.plugins),
+    plugins,
+    subscriptionId: site.subscriptionId,
+    subscription: sub
+      ? { id: sub.id, label: sub.label, amountEur: sub.amountEur, cycle: sub.cycle, nextDueDate: sub.nextDueDate, status: sub.status }
+      : null,
+    /** Cererile de pluginuri deschise (task-uri nefinalizate), cele mai vechi intai */
+    cereriPluginuri: site.tasks.map((t) => ({
+      taskId: t.id,
+      plugin: t.pluginKey as string,
+      tip: t.pluginAction === 'pastrare' ? 'pastrare' : 'activare',
+      cerutLa: ziLocala(t.createdAt),
+    })),
+    /** Pretul de lista al pluginurilor pornite acum, pe cele trei perioade */
+    pretLista: pretListaSite(plugins, preturi),
     licenses: site.licenses.map(licentaDto),
     /** Cheia de preluare: doar daca exista si de cand (cheia insasi nu se mai arata) */
     cheieSite: { exista: site.fetchKeyHash !== '', creataLa: site.fetchKeyCreatedAt },
@@ -182,15 +209,18 @@ function siteDto(site: SiteCuLicente) {
 sitesRouter.get(
   '/',
   asyncHandler(async (_req, res) => {
-    const sites = await prisma.cmsSite.findMany({ orderBy: { name: 'asc' }, include: SITE_INCLUDE });
-    res.json(sites.map(siteDto));
+    const [sites, preturi] = await Promise.all([
+      prisma.cmsSite.findMany({ orderBy: { name: 'asc' }, include: SITE_INCLUDE }),
+      incarcaPreturi(),
+    ]);
+    res.json(sites.map((s) => siteDto(s, preturi)));
   }),
 );
 
 sitesRouter.get(
   '/:id',
   asyncHandler(async (req, res) => {
-    res.json(siteDto(await gasesteSite(req.params.id)));
+    res.json(siteDto(await gasesteSite(req.params.id), await incarcaPreturi()));
   }),
 );
 
@@ -198,10 +228,12 @@ sitesRouter.post(
   '/',
   asyncHandler(async (req, res) => {
     const data = siteSchema.parse(req.body);
+    const clientId = data.clientId || null;
+    const subscriptionId = await verificaAbonament(data.subscriptionId, clientId);
     const site = await prisma.cmsSite.create({
-      data: { ...data, clientId: data.clientId || null, plugins: JSON.stringify(verificaPluginuri(data.plugins)) },
+      data: { ...data, clientId, subscriptionId, plugins: JSON.stringify(verificaPluginuri(data.plugins)) },
     });
-    res.status(201).json(siteDto(await gasesteSite(site.id)));
+    res.status(201).json(siteDto(await gasesteSite(site.id), await incarcaPreturi()));
   }),
 );
 
@@ -224,6 +256,16 @@ sitesRouter.put(
     const cheie = plugins && stareCheie().exista ? cheiePrivata() : null;
     const user = req.user!;
 
+    // abonamentul aratat pe site: cel ales (al clientului nou), sau — daca s-a schimbat
+    // doar clientul — cel de pana acum, cat timp e tot al clientului
+    const clientId = data.clientId !== undefined ? data.clientId || null : existent.clientId;
+    let subscriptionId: string | null | undefined;
+    if (data.subscriptionId !== undefined) {
+      subscriptionId = await verificaAbonament(data.subscriptionId, clientId);
+    } else if (clientId !== existent.clientId && existent.subscriptionId) {
+      subscriptionId = existent.subscription?.clientId === clientId && clientId ? existent.subscriptionId : null;
+    }
+
     const licentaNoua = await cuReincercare(() =>
       prisma.$transaction(async (tx) => {
         const site = await tx.cmsSite.update({
@@ -231,6 +273,7 @@ sitesRouter.put(
           data: {
             ...data,
             ...(data.clientId !== undefined ? { clientId: data.clientId || null } : {}),
+            subscriptionId,
             ...(plugins ? { plugins: JSON.stringify(plugins) } : {}),
           },
         });
@@ -242,7 +285,10 @@ sitesRouter.put(
       }),
     );
     if (licentaNoua) console.log(`[licente] ${existent.slug} v${licentaNoua.version} emisa automat la salvare de ${user.email}`);
-    res.json({ ...siteDto(await gasesteSite(req.params.id)), licentaNoua: licentaNoua ? licentaDto(licentaNoua) : null });
+    res.json({
+      ...siteDto(await gasesteSite(req.params.id), await incarcaPreturi()),
+      licentaNoua: licentaNoua ? licentaDto(licentaNoua) : null,
+    });
   }),
 );
 

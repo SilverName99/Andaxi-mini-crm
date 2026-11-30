@@ -3,9 +3,9 @@ import { createPortal } from 'react-dom';
 import { Link, useParams } from 'react-router-dom';
 import {
   AlertTriangle, ArrowLeft, Award, Boxes, CalendarClock, Cloud, CreditCard, Database, Download, FileKey2,
-  FileQuestion, FileSignature, Gift, HeartHandshake, Import, KeyRound, Landmark, LineChart, Link2, Mail, Megaphone,
-  MessageCircle, Newspaper, Package, Pencil, PersonStanding, Puzzle, Save, ShoppingCart, Star, Tag, Ticket, Truck,
-  UserCircle, Users, Workflow, type LucideIcon,
+  FileQuestion, FileSignature, Gift, HeartHandshake, Import, Inbox, KeyRound, Landmark, LineChart, Link2, Mail,
+  Megaphone, MessageCircle, Newspaper, Package, Pencil, PersonStanding, Puzzle, Receipt, Save, ShoppingCart, Star, Tag,
+  Ticket, Truck, UserCircle, Users, Workflow, type LucideIcon,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useCatalogCms, useCheieLicente, useCrudMutation, useSite, useStareSites } from '../lib/queries';
@@ -15,8 +15,9 @@ import {
 } from '../components/ui';
 import { formatDateTime } from '../lib/format';
 import { cn } from '../lib/cn';
+import { dataScurta, formatPret } from '../lib/preturi';
 import type { CatalogCms, CmsSite, LicentaEmisa, PluginCms, StarePlugin } from '../lib/types';
-import { CopyButton, SiteForm, StareBadge } from './Sites';
+import { CopyButton, SiteForm, StareBadge, etichetaAbonament } from './Sites';
 
 const STARI: { value: StarePlugin; label: string; activ: string }[] = [
   { value: 'pornit', label: 'Pornit', activ: 'bg-emerald-500 text-white shadow-sm' },
@@ -107,12 +108,15 @@ function PluginCard({
   valoare,
   lipsa,
   directOprit,
+  cerut,
   onChange,
 }: {
   plugin: PluginCms;
   valoare: StarePlugin;
   lipsa: string[];
   directOprit: boolean;
+  /** Clientul l-a cerut de pe site și cererea e încă deschisă */
+  cerut: boolean;
   onChange: (v: StarePlugin) => void;
 }) {
   const Iconita = asezare(plugin).iconita;
@@ -128,8 +132,9 @@ function PluginCard({
         </div>
       </div>
       <p className="text-xs leading-relaxed text-slate-500">{plugin.descriere}</p>
-      {(plugin.bani || plugin.intern || plugin.client || !plugin.portat) && (
+      {(plugin.bani || plugin.intern || plugin.client || !plugin.portat || cerut) && (
         <div className="flex flex-wrap gap-1.5">
+          {cerut && <Badge className="bg-sky-100 text-sky-700">cerut de client</Badge>}
           {plugin.bani && <Badge className="bg-emerald-100 text-emerald-700">bani</Badge>}
           {plugin.intern && <Badge className="bg-slate-200 text-slate-600">intern ANDAXI</Badge>}
           {plugin.client && <Badge className="bg-violet-100 text-violet-700">făcut pentru un client</Badge>}
@@ -274,6 +279,60 @@ function GenereazaModal({
   );
 }
 
+/** Abonamentul pe care îl vede clientul sus pe pagina „Pluginuri” a site-ului, plus prețul de listă de acum */
+function AbonamentPeSite({ site }: { site: CmsSite }) {
+  const sub = site.subscription;
+  const luni = sub ? ({ MONTHLY: 1, SEMIANNUAL: 6, ANNUAL: 12 } as const)[sub.cycle] ?? 1 : 1;
+  const lista = site.pretLista;
+  return (
+    <Card>
+      <CardTitle icon={<Receipt className="h-5 w-5" />} title="Abonament pe site" subtitle="Ce vede clientul pe pagina „Pluginuri”" />
+      <div className="flex flex-col gap-3 text-sm text-slate-600">
+        {sub ? (
+          <div>
+            <p className="font-semibold text-slate-800">{etichetaAbonament(sub)}</p>
+            {luni > 1 && <p className="text-xs text-slate-500">{formatPret(Math.round((sub.amountEur / luni) * 100) / 100)} €/lună</p>}
+            {sub.nextDueDate && <p className="text-xs text-slate-500">Următoarea plată: {dataScurta(sub.nextDueDate)}</p>}
+          </div>
+        ) : (
+          <p>Niciun abonament ales. Alege-l din Editează.</p>
+        )}
+        <p className="rounded-2xl bg-slate-50 p-3 text-xs text-slate-600">
+          Preț de listă acum: <strong className="text-slate-800">{formatPret(lista.lunar)} €/lună</strong> (la 6 luni:{' '}
+          {formatPret(lista.sase_luni.echivalent)} €/lună, anual: {formatPret(lista.anual.echivalent)} €/lună)
+          {lista.faraPret.length > 0 && (
+            <span className="mt-1 block text-amber-700">Fără preț (nu intră în sumă): {lista.faraPret.join(', ')}</span>
+          )}
+        </p>
+      </div>
+    </Card>
+  );
+}
+
+/** Pluginurile cerute de pe site („Vreau acest plugin”), cât timp task-ul nu e bifat */
+function CereriPluginuri({ site, nume }: { site: CmsSite; nume: (cheie: string) => string }) {
+  return (
+    <Card>
+      <CardTitle icon={<Inbox className="h-5 w-5" />} title="Cereri de pluginuri" subtitle="Trimise de client din adminul site-ului" />
+      {site.cereriPluginuri.length === 0 ? (
+        <p className="text-sm text-slate-500">Nicio cerere deschisă.</p>
+      ) : (
+        <ul className="flex flex-col gap-1.5 text-sm text-slate-700">
+          {site.cereriPluginuri.map((c) => (
+            <li key={c.taskId}>
+              <strong>{nume(c.plugin)}</strong> — cerut pe {dataScurta(c.cerutLa)}
+              {c.tip === 'pastrare' && <span className="text-slate-500"> (păstrare)</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      <Link to="/taskuri" className="mt-3 inline-block text-sm font-semibold text-indigo-600 hover:underline">
+        Vezi în Task-uri
+      </Link>
+    </Card>
+  );
+}
+
 /**
  * Preluarea automată: site-ul își ia singur licența curentă (GET /api/site/licenta) cu cheia lui.
  * Cheia se arată o singură dată; aici se vede doar dacă există și ultima preluare.
@@ -400,6 +459,7 @@ export function SiteDetail() {
   const dirty = curat(stari) !== curat(site.plugins);
   const ultima = site.licenses[0];
   const active = Object.values(stari).filter((v) => v !== 'oprit').length;
+  const cerute = new Set(site.cereriPluginuri.map((c) => c.plugin));
 
   const salveaza = async () => save.mutateAsync(stari);
   const salveazaCuMesaj = async () => {
@@ -492,6 +552,7 @@ export function SiteDetail() {
                         valoare={valoare}
                         lipsa={valoare !== 'oprit' ? dependenteLipsa(plugin, stari, nume) : []}
                         directOprit={plugin.bani && ultima?.plugins[plugin.cheie] === 'pornit' && valoare === 'oprit'}
+                        cerut={cerute.has(plugin.cheie)}
                         onChange={(v) => setStari((prev) => ({ ...prev, [plugin.cheie]: v }))}
                       />
                     );
@@ -503,6 +564,10 @@ export function SiteDetail() {
         </div>
 
         <div className="flex flex-col gap-5">
+          <AbonamentPeSite site={site} />
+
+          <CereriPluginuri site={site} nume={nume} />
+
           <Card>
             <CardTitle icon={<FileKey2 className="h-5 w-5" />} title="Licența" subtitle="Fișierul licenta.json, semnat de CRM" />
             {!cheie?.exista ? (

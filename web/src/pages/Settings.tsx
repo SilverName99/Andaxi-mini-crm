@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { Link } from 'react-router-dom';
 import {
-  Building2, Clock4, Coins, Image, KeyRound, Moon, Plus, RefreshCw, Save, Send, Sun, Trash2, Upload, Users,
+  Building2, Clock4, Coins, Image, KeyRound, Moon, Plus, Puzzle, RefreshCw, Save, Send, Sun, Trash2, Upload, Users,
 } from 'lucide-react';
 import { api } from '../lib/api';
-import { useCrudMutation, useHourPackages, useSettings } from '../lib/queries';
+import { useCrudMutation, useHourPackages, usePreturiCms, useSettings } from '../lib/queries';
+import { formatPret } from '../lib/preturi';
 import { useAuth } from '../lib/auth';
 import { PageHeader } from '../components/Layout';
 import { TimeField } from '../components/TimeField';
 import {
   Button, Card, CardTitle, ErrorBlock, Field, Input, LoadingBlock, Modal, Toggle, useToast,
 } from '../components/ui';
-import { formatDate, formatMinutes, minutesToHhMm } from '../lib/format';
+import { formatDate, formatDateTime, formatMinutes, minutesToHhMm } from '../lib/format';
 import { citesteImagine, TIPURI_IMAGINE } from '../lib/files';
 import type { HourPackage, Settings } from '../lib/types';
 
@@ -54,7 +56,10 @@ export function SettingsPage() {
       return;
     }
     try {
-      const { id: _id, smtpHasPassword: _areParola, ...payload } = form;
+      // prețurile pluginurilor CMS au ecranul lor (Prețuri pluginuri CMS); de aici nu pleacă
+      const {
+        id: _id, smtpHasPassword: _areParola, cmsBaseFeeEur: _baza, cmsPricesUpdatedAt: _actualizat, ...payload
+      } = form;
       // parola pleaca doar daca ai scris una noua; goala inseamna "las-o cum e"
       const salvate = await save.mutateAsync({ ...payload, ...(smtpPass ? { smtpPass } : {}) });
       if (salvate) setForm(salvate);
@@ -153,6 +158,7 @@ export function SettingsPage() {
               <Input type="number" min={0} max={100} step="0.5" value={form.discountAnnual} onChange={(e) => set('discountAnnual', Number(e.target.value))} />
             </Field>
           </div>
+          <p className="mt-2 text-xs text-slate-500">Reducerile se aplică și abonamentelor CMS (prețurile pluginurilor).</p>
 
           <div className="mt-4 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
             <p className="font-semibold text-slate-700">Exemplu</p>
@@ -164,6 +170,8 @@ export function SettingsPage() {
             </p>
           </div>
         </Card>
+
+        <PreturiCmsCard />
 
         <RecalculareCard />
 
@@ -205,6 +213,36 @@ export function SettingsPage() {
         <PasswordCard email={user?.email ?? ''} />
       </div>
     </div>
+  );
+}
+
+/** Prețurile pluginurilor CMS: doar rezumatul; se schimbă din ecranul lor */
+function PreturiCmsCard() {
+  const { data } = usePreturiCms();
+  const cuPret = data ? data.pluginuri.filter((p) => !p.intern && p.pret !== null).length : null;
+  return (
+    <Card>
+      <CardTitle
+        title="Prețuri pluginuri CMS"
+        subtitle="Taxa de bază și prețul fiecărui plugin, pentru site-urile de pe CMS și pentru andaxi.ro"
+        icon={<Puzzle className="h-5 w-5" />}
+      />
+      <p className="text-sm text-slate-600">
+        {data && cuPret !== null ? (
+          <>
+            Taxa de bază <strong>{formatPret(data.bazaLunar)} €/lună</strong> · {cuPret} pluginuri cu preț ·{' '}
+            {data.actualizatLa ? `actualizat la ${formatDateTime(data.actualizatLa)}` : 'încă la prețurile implicite'}
+          </>
+        ) : (
+          'Se încarcă…'
+        )}
+      </p>
+      <div className="mt-4">
+        <Link to="/setari/preturi-pluginuri">
+          <Button variant="secondary" icon={<Puzzle className="h-4 w-4" />}>Deschide prețurile</Button>
+        </Link>
+      </div>
+    </Card>
   );
 }
 

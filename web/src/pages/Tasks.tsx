@@ -166,6 +166,7 @@ export function Tasks() {
                     </p>
                     <Badge className={PRIORITY[task.priority].chip}>{PRIORITY[task.priority].text}</Badge>
                     {task.client && <Badge>{task.client.company || task.client.name}</Badge>}
+                    {task.pluginKey && <Badge className="bg-sky-100 text-sky-700">Cerere plugin</Badge>}
                     {task.fromPortal && (
                       <>
                         <Badge

@@ -17,6 +17,7 @@ import { Reports } from './pages/Reports';
 import { SettingsPage } from './pages/Settings';
 import { Sites } from './pages/Sites';
 import { SiteDetail } from './pages/SiteDetail';
+import { PreturiPluginuri } from './pages/PreturiPluginuri';
 
 export function App() {
   const { user, loading } = useAuth();
@@ -48,6 +49,7 @@ export function App() {
         <Route path="/site-uri" element={<Sites />} />
         <Route path="/site-uri/:id" element={<SiteDetail />} />
         <Route path="/setari" element={<SettingsPage />} />
+        <Route path="/setari/preturi-pluginuri" element={<PreturiPluginuri />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

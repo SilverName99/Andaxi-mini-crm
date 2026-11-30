@@ -9,9 +9,12 @@ declare(strict_types=1);
  *   php server/scripts/catalog-cms.php ../andaxi-cms > server/catalog/cms-pluginuri.json
  *
  * Ia doar ce îi trebuie CRM-ului: cheia, numele, descrierea, dependențele și
- * marcajele fiecărui plugin (bani, intern, client, portat), pachetele de
- * abonament și listele licente_dev ale site-urilor existente. Ordinea
- * pluginurilor e cea din catalogul CMS-ului.
+ * marcajele fiecărui plugin (bani, intern, client, portat), categoria lui
+ * („categorie”, null dacă lipsește), fraza scurtă pentru client („scurt”, ""
+ * dacă lipsește) și lista „ce_poti_face” ([] dacă lipsește), lista categoriilor
+ * („categorii”: [{cheie, nume}], în ordinea de afișare; [] dacă CMS-ul nu o are),
+ * pachetele de abonament și listele licente_dev ale site-urilor existente.
+ * Ordinea pluginurilor e cea din catalogul CMS-ului.
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -40,7 +43,15 @@ foreach ($catalog['pluginuri'] as $cheie => $p) {
         'intern' => (bool) ($p['intern'] ?? false),
         'client' => (bool) ($p['client'] ?? false),
         'portat' => (bool) ($p['portat'] ?? true),
+        'categorie' => isset($p['categorie']) && (string) $p['categorie'] !== '' ? (string) $p['categorie'] : null,
+        'scurt' => (string) ($p['scurt'] ?? ''),
+        'ce_poti_face' => array_values(array_map('strval', (array) ($p['ce_poti_face'] ?? []))),
     ];
+}
+
+$categorii = [];
+foreach ((array) ($catalog['categorii'] ?? []) as $cheie => $nume) {
+    $categorii[] = ['cheie' => (string) $cheie, 'nume' => (string) $nume];
 }
 
 $pachete = [];
@@ -57,6 +68,7 @@ $rezultat = [
     '_despre' => 'Copie a catalogului din andaxi-cms/config/plugins.php. Nu se editează de mână: '
         . 'php server/scripts/catalog-cms.php <andaxi-cms> > server/catalog/cms-pluginuri.json',
     'sursa' => ['repo' => 'SilverName99/andaxi-cms', 'ramura' => $ramura, 'commit' => $commit, 'generat_la' => gmdate('Y-m-d\TH:i:s\Z')],
+    'categorii' => $categorii,
     'pluginuri' => $pluginuri,
     'pachete' => $pachete,
     'licente_dev' => (array) ($catalog['licente_dev'] ?? []),
