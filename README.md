@@ -663,9 +663,9 @@ Pe lângă cheie, nume, descriere, dependențe și marcaje (bani, intern, client
 portat), generatorul exportă pentru fiecare plugin `categorie` (sau `null`), `scurt`
 (fraza pentru client, `""` dacă lipsește) și `ce_poti_face` (lista „Ce poți face”,
 `[]` dacă lipsește), iar sus lista `categorii` (`[{"cheie","nume"}]`, în ordinea de
-afișare; `[]` dacă CMS-ul n-o are). Catalogul din repo e încă cel vechi (fără aceste
-câmpuri); se face din nou după ce CMS-ul primește câmpurile noi. Până atunci CRM-ul
-ia categoria fiecărui plugin din harta de rezervă din `preturi-cms.ts`. Un plugin
+afișare; `[]` dacă CMS-ul n-o are). Catalogul din repo are aceste câmpuri (făcut
+din CMS-ul cu pagina „Pluginuri”); harta de rezervă din `preturi-cms.ts` rămâne doar
+pentru un catalog fără categorii (unul mai vechi) sau un plugin fără categorie. Un plugin
 nou din catalog fără preț implicit apare „Fără preț” până îi pui unul (iar testul
 `preturi-cms.test.ts` cere un preț implicit pentru fiecare).
 

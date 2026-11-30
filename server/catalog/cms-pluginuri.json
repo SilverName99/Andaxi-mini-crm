@@ -2,10 +2,32 @@
     "_despre": "Copie a catalogului din andaxi-cms/config/plugins.php. Nu se editează de mână: php server/scripts/catalog-cms.php <andaxi-cms> > server/catalog/cms-pluginuri.json",
     "sursa": {
         "repo": "SilverName99/andaxi-cms",
-        "ramura": "claude/etapa1-cod-comun",
-        "commit": "c520701",
-        "generat_la": "2026-11-27T00:06:23Z"
+        "ramura": "claude/integrare-pluginuri",
+        "commit": "79ec1df",
+        "generat_la": "2026-11-30T14:07:55Z"
     },
+    "categorii": [
+        {
+            "cheie": "produse",
+            "nume": "Produse și vânzare"
+        },
+        {
+            "cheie": "plati",
+            "nume": "Plăți și livrare"
+        },
+        {
+            "cheie": "clienti",
+            "nume": "Clienți și marketing"
+        },
+        {
+            "cheie": "continut",
+            "nume": "Conținut și comunitate"
+        },
+        {
+            "cheie": "analiza",
+            "nume": "Analiză și legături"
+        }
+    ],
     "pluginuri": [
         {
             "cheie": "catalog",
@@ -15,7 +37,15 @@
             "bani": false,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "produse",
+            "scurt": "Produsele tale pe site, pe categorii, cu filtre și căutare.",
+            "ce_poti_face": [
+                "Adaugi produse cu poze, preț, descriere și câmpuri proprii.",
+                "Le așezi pe categorii, mărci și etichete.",
+                "Vizitatorii găsesc repede ce caută, cu filtre și căutare.",
+                "Îți arăți oferta și fără coș de cumpărături."
+            ]
         },
         {
             "cheie": "magazin",
@@ -27,7 +57,16 @@
             "bani": true,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "produse",
+            "scurt": "Coș de cumpărături și comenzi online, cu plata la livrare sau prin transfer.",
+            "ce_poti_face": [
+                "Clienții pun produse în coș și plasează singuri comanda.",
+                "Primești comenzile în admin și le urmărești până la livrare.",
+                "Clientul primește singur emailurile despre comandă.",
+                "Încasezi ramburs sau prin ordin de plată; pentru card adaugi un plugin de plată.",
+                "Le amintești clienților de coșul abandonat."
+            ]
         },
         {
             "cheie": "livrare_fan",
@@ -39,7 +78,15 @@
             "bani": false,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "plati",
+            "scurt": "Livrare prin FAN Courier, cu AWB făcut automat și FANbox.",
+            "ce_poti_face": [
+                "Costul livrării apare singur în coș.",
+                "Clientul alege livrare la adresă sau la un FANbox.",
+                "Faci AWB-ul din admin, fără să-l scrii de mână.",
+                "Clientul își urmărește coletul."
+            ]
         },
         {
             "cheie": "plata_stripe",
@@ -49,7 +96,15 @@
             "bani": true,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "plati",
+            "scurt": "Plata cu cardul prin Stripe, cu Apple Pay și Google Pay.",
+            "ce_poti_face": [
+                "Clienții plătesc cu cardul direct pe site.",
+                "Merg și Apple Pay și Google Pay.",
+                "Vezi în comandă dacă plata a trecut.",
+                "Merge și pentru donații și cotizații."
+            ]
         },
         {
             "cheie": "plata_euplatesc",
@@ -61,7 +116,14 @@
             "bani": true,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "plati",
+            "scurt": "Plata cu cardul prin EuPlătesc, cu cardul oricărei bănci.",
+            "ce_poti_face": [
+                "Clienții plătesc cu cardul oricărei bănci.",
+                "Plata se confirmă singură în comandă.",
+                "Folosești contul tău de EuPlătesc."
+            ]
         },
         {
             "cheie": "plata_bt",
@@ -73,7 +135,14 @@
             "bani": true,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "plati",
+            "scurt": "Plata cu cardul prin Banca Transilvania, cu rate și puncte STAR.",
+            "ce_poti_face": [
+                "Clienții plătesc cu cardul, în rate sau cu puncte STAR.",
+                "La comandă, suma doar se blochează pe card.",
+                "Banii se încasează când aprobi comanda sau singuri, după 4 zile."
+            ]
         },
         {
             "cheie": "link_plata",
@@ -90,7 +159,14 @@
             "bani": true,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "plati",
+            "scurt": "Trimiți clientului un link ca să plătească cu cardul o diferență.",
+            "ce_poti_face": [
+                "Din comandă, îi trimiți clientului pe email un link de plată.",
+                "Clientul plătește cu cardul suma rămasă.",
+                "Vezi plata în comandă."
+            ]
         },
         {
             "cheie": "erp",
@@ -102,7 +178,14 @@
             "bani": true,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "analiza",
+            "scurt": "Comenzile și stocul, legate direct de ANDAXI ERP.",
+            "ce_poti_face": [
+                "Comenzile intră singure în ANDAXI ERP.",
+                "Stocul din ERP se vede pe site.",
+                "Aprobi comenzile și faci retururile din ERP."
+            ]
         },
         {
             "cheie": "cupoane",
@@ -114,7 +197,14 @@
             "bani": false,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "clienti",
+            "scurt": "Coduri de reducere, generale sau unice.",
+            "ce_poti_face": [
+                "Faci coduri de reducere pe care clienții le scriu în coș.",
+                "Încarci coduri unice dintr-un fișier Excel.",
+                "Clientul vede reducerea pe loc, în coș."
+            ]
         },
         {
             "cheie": "fidelitate",
@@ -127,7 +217,14 @@
             "bani": false,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "clienti",
+            "scurt": "Clienții strâng puncte la comenzi și le folosesc la următoarele.",
+            "ce_poti_face": [
+                "Clienții primesc puncte la fiecare comandă.",
+                "Folosesc punctele ca reducere la comanda următoare.",
+                "Vezi punctele fiecărui client în admin."
+            ]
         },
         {
             "cheie": "recenzii",
@@ -139,7 +236,14 @@
             "bani": false,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "produse",
+            "scurt": "Clienții lasă stele și păreri la produse.",
+            "ce_poti_face": [
+                "Clienții dau note și scriu păreri pe pagina produsului.",
+                "Tu aprobi fiecare recenzie înainte să apară.",
+                "Mesajele spam sunt oprite automat."
+            ]
         },
         {
             "cheie": "precomenzi",
@@ -151,7 +255,14 @@
             "bani": false,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "produse",
+            "scurt": "Vinzi produse înainte să ajungă marfa.",
+            "ce_poti_face": [
+                "Primești comenzi pentru produse care nu sunt încă pe stoc.",
+                "Pui o limită pe comandă și una în total.",
+                "Comenzile așteaptă până le eliberezi, când vine marfa."
+            ]
         },
         {
             "cheie": "oferte_bbd",
@@ -163,7 +274,15 @@
             "bani": false,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "produse",
+            "scurt": "Produsele aproape de expirare, vândute la preț redus.",
+            "ce_poti_face": [
+                "Pui în vânzare loturi cu termen apropiat, fiecare cu prețul lui.",
+                "Clientul alege lotul înainte să pună produsul în coș.",
+                "Ofertele apar și într-un panou „Oferte” pe site.",
+                "Vinzi stocul care expiră în loc să-l arunci."
+            ]
         },
         {
             "cheie": "produse_promo",
@@ -175,7 +294,14 @@
             "bani": false,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "produse",
+            "scurt": "Mostre și cadouri puse în colete, cu istoric pe fiecare client.",
+            "ce_poti_face": [
+                "Adaugi mostre sau cadouri într-o comandă, din admin.",
+                "Vezi ce a primit fiecare client, comandă cu comandă.",
+                "Ai un raport cu tot ce ai oferit."
+            ]
         },
         {
             "cheie": "pachete_produse",
@@ -187,7 +313,14 @@
             "bani": false,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "produse",
+            "scurt": "Mai multe produse vândute împreună, ca pachet.",
+            "ce_poti_face": [
+                "Faci pachete din produsele tale.",
+                "Pe pagina pachetului, clientul vede ce conține.",
+                "În coș, clientul vede pachetele din care face parte un produs și trece la pachet dintr-un clic."
+            ]
         },
         {
             "cheie": "conturi_clienti",
@@ -197,7 +330,15 @@
             "bani": false,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "clienti",
+            "scurt": "Clienții își fac cont, își salvează adresele și își văd comenzile.",
+            "ce_poti_face": [
+                "Clienții își fac cont, și cu Google.",
+                "Își salvează adresele și le aleg la comandă.",
+                "Își schimbă singuri parola, dacă au uitat-o.",
+                "Vezi toți clienții într-o listă, în admin."
+            ]
         },
         {
             "cheie": "blog",
@@ -207,7 +348,15 @@
             "bani": false,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "continut",
+            "scurt": "Articole pe care le citesc clienții și Google.",
+            "ce_poti_face": [
+                "Scrii articole cu categorii, etichete și autori.",
+                "Cititorii caută și filtrează articolele.",
+                "Articolele au cuprins și articole asemănătoare la final.",
+                "Aduci vizitatori noi din Google, fără reclame plătite."
+            ]
         },
         {
             "cheie": "newsletter",
@@ -217,7 +366,15 @@
             "bani": false,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "clienti",
+            "scurt": "Abonați, campanii pe email și statistici.",
+            "ce_poti_face": [
+                "Pui pe site un formular de abonare.",
+                "Ții abonații pe liste.",
+                "Trimiți campanii pe email.",
+                "Vezi câți au deschis fiecare email."
+            ]
         },
         {
             "cheie": "automatizari",
@@ -229,7 +386,15 @@
             "bani": false,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "clienti",
+            "scurt": "Emailuri care pleacă singure: bun venit, coș abandonat, mulțumire după comandă.",
+            "ce_poti_face": [
+                "Fiecare abonat nou primește singur un email de bun venit.",
+                "Clienții primesc o amintire când lasă produse în coș.",
+                "Mulțumești după comandă și îi chemi înapoi pe clienții inactivi.",
+                "Alegi pașii: pauze, ramuri „Dacă / altfel”, coduri de reducere unice."
+            ]
         },
         {
             "cheie": "chat_live",
@@ -239,7 +404,14 @@
             "bani": false,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "clienti",
+            "scurt": "Vorbești pe loc cu vizitatorii site-ului.",
+            "ce_poti_face": [
+                "Apare o fereastră de chat în colțul site-ului.",
+                "Răspunzi vizitatorilor și de pe telefon.",
+                "Chatul pornește doar după ce vizitatorul acceptă cookie-urile."
+            ]
         },
         {
             "cheie": "donatii",
@@ -251,7 +423,14 @@
             "bani": true,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "continut",
+            "scurt": "Donații cu cardul, o dată sau lunar.",
+            "ce_poti_face": [
+                "Oamenii donează cu cardul, o dată sau în fiecare lună.",
+                "Donatorii își văd istoricul în cont.",
+                "Vezi toate donațiile în admin."
+            ]
         },
         {
             "cheie": "membri",
@@ -264,7 +443,15 @@
             "bani": true,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "continut",
+            "scurt": "Membri cu cotizație plătită online și pagini doar pentru ei.",
+            "ce_poti_face": [
+                "Oamenii cer să devină membri, iar tu îi aprobi.",
+                "Plătesc cotizația online, pe 1–12 luni.",
+                "Au pagini și documente doar pentru membri.",
+                "Îi împarți pe categorii de membri."
+            ]
         },
         {
             "cheie": "cereri_oferta",
@@ -276,7 +463,15 @@
             "bani": false,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "produse",
+            "scurt": "Butonul „Cere ofertă” pe fiecare produs.",
+            "ce_poti_face": [
+                "Pe fiecare produs apare butonul „Cere ofertă”.",
+                "Clientul completează un formular scurt.",
+                "Vezi toate cererile într-o listă, în admin.",
+                "Merge și fără coș și fără prețuri afișate."
+            ]
         },
         {
             "cheie": "fisiere_cloud",
@@ -286,7 +481,15 @@
             "bani": false,
             "intern": false,
             "client": true,
-            "portat": true
+            "portat": true,
+            "categorie": "continut",
+            "scurt": "Foldere în cloud, cu parolă și versiuni, plus aplicație pentru Windows.",
+            "ce_poti_face": [
+                "Ții fișierele echipei sau ale clienților în foldere în cloud.",
+                "Pui parolă pe foldere.",
+                "Păstrezi versiunile vechi ale fișierelor.",
+                "Lucrezi cu fișierele și din aplicația pentru Windows."
+            ]
         },
         {
             "cheie": "concurenta",
@@ -298,7 +501,14 @@
             "bani": false,
             "intern": false,
             "client": true,
-            "portat": true
+            "portat": true,
+            "categorie": "analiza",
+            "scurt": "Prețurile concurenților lângă ale tale, produs cu produs.",
+            "ce_poti_face": [
+                "Vezi prețurile concurenților lângă ale tale.",
+                "Afli unde ești mai scump și unde mai ieftin.",
+                "Compari produs cu produs."
+            ]
         },
         {
             "cheie": "manechin",
@@ -310,7 +520,14 @@
             "bani": false,
             "intern": false,
             "client": true,
-            "portat": true
+            "portat": true,
+            "categorie": "produse",
+            "scurt": "Clientul alege o zonă a corpului și vede produsele potrivite.",
+            "ce_poti_face": [
+                "Pe site apare un manechin pe care clientul alege o zonă a corpului.",
+                "Pentru fiecare zonă alegi tu produsele recomandate.",
+                "Potrivit pentru farmacii, produse naturiste și cosmetice."
+            ]
         },
         {
             "cheie": "acorduri_gdpr",
@@ -320,7 +537,14 @@
             "bani": false,
             "intern": false,
             "client": true,
-            "portat": true
+            "portat": true,
+            "categorie": "continut",
+            "scurt": "Acorduri și formulare semnate online, cu export Excel.",
+            "ce_poti_face": [
+                "Partenerii tăi completează și semnează online un acord.",
+                "Ai toate acordurile semnate într-o listă.",
+                "Le exporți în Excel."
+            ]
         },
         {
             "cheie": "campanii",
@@ -330,7 +554,15 @@
             "bani": false,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "clienti",
+            "scurt": "Campanii programate: banner, insigne și pagină, pornite și oprite singure.",
+            "ce_poti_face": [
+                "Programezi o campanie, de exemplu Black Friday.",
+                "Bannerul de sus și insignele de pe produse apar la data de început.",
+                "Pagina campaniei se arată o dată pe vizită.",
+                "Totul dispare singur la data de sfârșit."
+            ]
         },
         {
             "cheie": "statistici",
@@ -340,7 +572,16 @@
             "bani": false,
             "intern": false,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "analiza",
+            "scurt": "Câți vizitatori ai și de unde vin, fără cookie-uri.",
+            "ce_poti_face": [
+                "Vezi câți vizitatori ai și ce pagini citesc.",
+                "Afli de unde vin: Google, rețele sociale, campanii.",
+                "Vezi câte comenzi și ce venit aduce fiecare sursă.",
+                "Vezi cine e pe site chiar acum.",
+                "Nu folosește cookie-uri."
+            ]
         },
         {
             "cheie": "migrare_wordpress",
@@ -350,7 +591,10 @@
             "bani": false,
             "intern": true,
             "client": false,
-            "portat": true
+            "portat": true,
+            "categorie": "continut",
+            "scurt": "",
+            "ce_poti_face": []
         }
     ],
     "pachete": {
