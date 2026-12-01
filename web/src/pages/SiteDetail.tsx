@@ -11,7 +11,7 @@ import { api } from '../lib/api';
 import { useCatalogCms, useCheieLicente, useCrudMutation, useSite, useStareSites } from '../lib/queries';
 import { PageHeader } from '../components/Layout';
 import {
-  Badge, Button, Card, CardTitle, ErrorBlock, Field, Input, LoadingBlock, Modal, Select, useToast,
+  Badge, Button, Card, CardTitle, ErrorBlock, Field, Input, LoadingBlock, Modal, Select, Toggle, useToast,
 } from '../components/ui';
 import { formatDateTime } from '../lib/format';
 import { cn } from '../lib/cn';
@@ -312,6 +312,55 @@ function AbonamentPeSite({ site, nume }: { site: CmsSite; nume: (cheie: string) 
   );
 }
 
+/**
+ * Comutatorul paginii „Pluginuri” din adminul site-ului (oprit implicit). Site-ul îl primește odată cu
+ * prețurile (GET /api/site/abonament, `pagina_pluginuri`), la cronul de 5 minute sau la „Verifică acum”.
+ */
+function PaginaPluginuriPeSite({ site }: { site: CmsSite }) {
+  const toast = useToast();
+  const salveaza = useCrudMutation((valoare: boolean) => api.put<CmsSite>(`/sites/${site.id}`, { showPluginsPage: valoare }));
+  const pornita = site.showPluginsPage;
+  const schimba = async (valoare: boolean) => {
+    if (salveaza.isPending) return;
+    try {
+      await salveaza.mutateAsync(valoare);
+      toast(valoare ? 'Pagina „Pluginuri” pornită pentru acest site' : 'Pagina „Pluginuri” oprită pentru acest site');
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Eroare la salvare', 'error');
+    }
+  };
+  return (
+    <Card>
+      <CardTitle
+        icon={<Puzzle className="h-5 w-5" />}
+        title="Pagina „Pluginuri”"
+        subtitle="În adminul site-ului, pentru client"
+        action={
+          <Badge className={pornita ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}>
+            {pornita ? 'Pornită' : 'Oprită'}
+          </Badge>
+        }
+      />
+      <div className="flex flex-col gap-3 text-sm text-slate-600">
+        <Toggle
+          checked={pornita}
+          onChange={(valoare) => void schimba(valoare)}
+          label="Pagina «Pluginuri» în adminul site-ului"
+          hint={
+            pornita
+              ? 'Pornită: clientul vede pagina, cu prețurile, abonamentul și „Vreau acest plugin”.'
+              : 'Oprită: pagina nu apare în adminul site-ului (nici în meniu, nici în căutare).'
+          }
+        />
+        <p className="rounded-2xl bg-slate-50 p-3 text-xs text-slate-600" data-testid="pagina-pluginuri-nota">
+          Schimbarea ajunge pe site în cel mult 5 minute, sau imediat dacă cineva apasă „Verifică acum” la Abonamentul tău, în adminul
+          site-ului. Site-ul trebuie să aibă preluarea automată pornită (cheia site-ului, mai jos).
+        </p>
+      </div>
+    </Card>
+  );
+}
+
 /** Pluginurile cerute de pe site („Vreau acest plugin”), cât timp task-ul nu e bifat */
 function CereriPluginuri({ site, nume }: { site: CmsSite; nume: (cheie: string) => string }) {
   return (
@@ -580,6 +629,8 @@ export function SiteDetail() {
         </div>
 
         <div className="flex flex-col gap-5">
+          <PaginaPluginuriPeSite site={site} />
+
           <AbonamentPeSite site={site} nume={nume} />
 
           <CereriPluginuri site={site} nume={nume} />

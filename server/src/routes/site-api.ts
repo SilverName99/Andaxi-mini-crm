@@ -9,8 +9,9 @@
  *                                 (scripts/licenta-sincronizare.php din CMS); cheia
  *                                 doar spune ce site intreaba.
  *   GET  /api/site/abonament      preturile de lista ale pluginurilor, abonamentul
- *                                 ales pentru site si adresa de contact (pagina
- *                                 „Pluginuri" din adminul site-ului)
+ *                                 ales pentru site, adresa de contact (pagina
+ *                                 „Pluginuri" din adminul site-ului) si daca pagina
+ *                                 se vede (pagina_pluginuri, comutatorul site-ului)
  *   POST /api/site/cerere-plugin  „Vreau acest plugin": un task in CRM si un email
  *
  * Aparari, aceleasi pentru toate (autentificaSite): doar HTTPS in productie
@@ -193,7 +194,8 @@ export function denumireAbonament(label: string): string {
  * Ce vede clientul sus pe pagina „Pluginuri" din adminul site-ului: preturile de
  * lista, abonamentul ales pentru site (doar daca e al clientului site-ului) si
  * adresa de contact. Merge si inainte de prima licenta (nu e niciodata 404 pentru
- * un site cunoscut).
+ * un site cunoscut). `pagina_pluginuri`: comutatorul site-ului din CRM (oprit
+ * implicit); CMS-ul arata pagina doar cu `true` (lipsa, de la un CRM vechi, = ascunsa).
  */
 siteApiRouter.get(
   '/abonament',
@@ -228,6 +230,7 @@ siteApiRouter.get(
             }
           : null,
       contact_email: settings.companyEmail || null,
+      pagina_pluginuri: site.showPluginsPage,
     };
     console.log(`[abonament] preluare ${site.slug} de la ${ip}`);
     trimiteJson(res, 200, corp);

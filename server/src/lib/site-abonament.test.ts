@@ -166,6 +166,7 @@ test('abonamentul pe site, GET /api/site/abonament, POST /api/site/cerere-plugin
       site = r.json;
       assert.equal(site.subscriptionId, null);
       assert.equal(site.subscription, null);
+      assert.equal(site.showPluginsPage, false, 'pagina „Pluginuri" e oprita implicit');
       assert.deepEqual(site.cereriPluginuri, []);
       assert.deepEqual(site.pretLista, {
         lunar: 60, sase_luni: { total: 342, echivalent: 57 }, anual: { total: 648, echivalent: 54 }, faraPret: [],
@@ -223,7 +224,8 @@ test('abonamentul pe site, GET /api/site/abonament, POST /api/site/cerere-plugin
       assert.equal(r.antete.get('content-type'), 'application/json; charset=utf-8');
       assert.equal(r.antete.get('cache-control'), 'no-store');
       assert.equal(r.antete.get('x-content-type-options'), 'nosniff');
-      assert.deepEqual(Object.keys(r.json), ['format', 'site', 'generat_la', 'preturi', 'abonament', 'contact_email']);
+      assert.deepEqual(Object.keys(r.json), ['format', 'site', 'generat_la', 'preturi', 'abonament', 'contact_email', 'pagina_pluginuri']);
+      assert.equal(r.json.pagina_pluginuri, false, 'comutatorul paginii „Pluginuri", oprit implicit');
       assert.equal(r.json.format, 1);
       assert.equal(r.json.site, 'firma-demo');
       assert.match(r.json.generat_la, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
@@ -282,6 +284,43 @@ test('abonamentul pe site, GET /api/site/abonament, POST /api/site/cerere-plugin
       assert.equal((await cere('GET', `/api/sites/${site.id}`)).json.subscription, null, 'nici in CRM nu se arata');
       await prisma.subscription.update({ where: { id: lunar.id }, data: { clientId: clientA.id } });
       await cere('PUT', `/api/sites/${site.id}`, { subscriptionId: anual.id });
+    });
+
+    await t.test('comutatorul paginii „Pluginuri": PUT showPluginsPage, pagina_pluginuri la GET /api/site/abonament', async () => {
+      resetLimite();
+      const licenteInainte = await prisma.cmsLicense.count({ where: { siteId: site.id } });
+      let p = await cere('PUT', `/api/sites/${site.id}`, { showPluginsPage: true });
+      assert.equal(p.status, 200, p.text);
+      assert.equal(p.json.showPluginsPage, true);
+      assert.equal(p.json.licentaNoua, null, 'comutatorul nu emite licenta');
+      let r = await abonament(cheie);
+      assert.equal(r.status, 200);
+      assert.equal(r.json.pagina_pluginuri, true);
+      assert.equal(r.json.format, 1, 'tot formatul 1: un CMS vechi lasa campul deoparte');
+      assert.deepEqual(r.json.abonament?.denumire, 'Găzduire și mentenanță', 'restul raspunsului neschimbat');
+
+      p = await cere('PUT', `/api/sites/${site.id}`, { name: 'Firma Demo', notes: 'nota' });
+      assert.equal(p.json.showPluginsPage, true, 'o salvare fara camp il lasa cum era');
+      assert.equal((await cere('GET', `/api/sites/${site.id}`)).json.showPluginsPage, true);
+      assert.equal((await cere('GET', '/api/sites')).json.find((s: { id: string }) => s.id === site.id)?.showPluginsPage, true);
+
+      for (const rau of ['da', 1, null]) {
+        const g = await cere('PUT', `/api/sites/${site.id}`, { showPluginsPage: rau });
+        assert.equal(g.status, 400, `showPluginsPage: ${JSON.stringify(rau)}`);
+      }
+      assert.equal((await abonament(cheie)).json.pagina_pluginuri, true, 'o valoare respinsa nu schimba nimic');
+
+      p = await cere('PUT', `/api/sites/${site.id}`, { showPluginsPage: false });
+      assert.equal(p.json.showPluginsPage, false);
+      r = await abonament(cheie);
+      assert.equal(r.json.pagina_pluginuri, false);
+      assert.equal(await prisma.cmsLicense.count({ where: { siteId: site.id } }), licenteInainte, 'nicio licenta noua');
+
+      const nou = await cere('POST', '/api/sites', { name: 'Zeta Demo', slug: 'zeta-demo', showPluginsPage: true });
+      assert.equal(nou.status, 201, nou.text);
+      assert.equal(nou.json.showPluginsPage, true, 'se poate porni si la creare');
+      assert.ok(jurnal.some((l) => l.startsWith('[abonament] preluare firma-demo')), 'preluarea se scrie in jurnal');
+      resetLimite();
     });
 
     await t.test('GET /api/site/abonament: limita pe site (30 in 10 minute), separata de cea a licentei', async () => {

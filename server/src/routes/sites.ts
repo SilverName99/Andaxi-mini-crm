@@ -52,6 +52,8 @@ const siteSchema = z.object({
   clientId: z.string().nullable().optional(),
   /** Abonamentul aratat clientului pe pagina „Pluginuri" a site-ului; "" sau null = niciunul */
   subscriptionId: z.string().nullable().optional(),
+  /** Comutatorul paginii „Pluginuri" din adminul site-ului (pagina_pluginuri la GET /api/site/abonament); oprit implicit */
+  showPluginsPage: z.boolean().default(false),
   notes: z.string().default(''),
   plugins: z.record(stareSchema).default({}),
 });
@@ -182,6 +184,8 @@ function siteDto(site: SiteCuLicente, preturi: StarePreturi) {
     notes: site.notes,
     plugins,
     subscriptionId: site.subscriptionId,
+    /** Pagina „Pluginuri" se vede in adminul site-ului (dupa urmatoarea preluare a site-ului) */
+    showPluginsPage: site.showPluginsPage,
     subscription: sub
       ? { id: sub.id, label: sub.label, amountEur: sub.amountEur, cycle: sub.cycle, nextDueDate: sub.nextDueDate, status: sub.status }
       : null,

@@ -170,6 +170,15 @@ curl -s -o /dev/null -D - -H 'Origin: https://andaxi.ro' https://crm.andaxi.ro/a
 Al doilea trebuie să arate doar `Access-Control-Allow-Origin: https://andaxi.ro`
 (niciun `Access-Control-Allow-Credentials`).
 
+**Comutatorul paginii „Pluginuri”** (coloana `CmsSite.showPluginsPage`, implicit
+`false`): tot doar o coloană nouă cu valoare implicită, deci `npm run db:push` din
+`deploy.sh` o adaugă fără întrebări; după deploy toate site-urile o au oprită, adică
+pagina „Pluginuri” nu apare în adminul niciunui site până nu o pornești, la site, din
+cardul **Pagina „Pluginuri”**. CRM-ul o trimite ca `pagina_pluginuri` în `GET
+/api/site/abonament`. Ordinea deploy-urilor (CRM, CMS) nu contează: un CMS fără
+comutator ignoră câmpul, iar un CMS cu comutator ține pagina ascunsă cât CRM-ul nu-l
+trimite.
+
 ### 7. Domeniu separat pentru portalul clienților (opțional)
 
 Portalul merge oricum pe `https://crm.andaxi.ro/portal`. Dacă vrei o adresă

@@ -596,6 +596,8 @@ export interface CmsSite {
   ultimaPreluare: { la: string; versiune: number | null; ip: string } | null;
   /** Abonamentul arătat clientului pe pagina „Pluginuri” din adminul site-ului */
   subscriptionId: string | null;
+  /** Comutatorul „Pagina «Pluginuri» în adminul site-ului” (oprit implicit) */
+  showPluginsPage: boolean;
   /** Doar dacă e al clientului site-ului (altfel site-ul nu-l primește) */
   subscription: Pick<Subscription, 'id' | 'label' | 'amountEur' | 'cycle' | 'nextDueDate' | 'status'> | null;
   /** Cererile de pluginuri trimise de pe site și încă nefinalizate */

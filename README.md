@@ -381,6 +381,18 @@ prețul de listă de acum (lunar, la 6 luni și anual, pe lună), iar cardul **C
 de pluginuri** arată cererile încă deschise venite de pe site (fiecare plugin cerut
 are și eticheta „cerut de client”).
 
+**Pagina „Pluginuri” pe site (comutatorul).** Pe pagina site-ului, cardul **Pagina
+„Pluginuri”** (deasupra lui **Abonament pe site**) are comutatorul **Pagina
+«Pluginuri» în adminul site-ului**, **oprit implicit** (și pentru site-urile
+existente). Un clic îl salvează pe loc (`PUT /api/sites/:id` cu `showPluginsPage`,
+fără licență nouă); eticheta din colț arată *Pornită* sau *Oprită*. Oprit: pagina
+nu apare deloc în adminul site-ului (nici linkul, nici în căutare; adresele dau
+404). Pornit: clientul vede pagina, cu prețurile, abonamentul și „Vreau acest
+plugin”. Schimbarea ajunge pe site prin `GET /api/site/abonament`
+(`pagina_pluginuri`, mai jos), deci în cel mult 5 minute (cronul site-ului) sau
+imediat la „Verifică acum” (Abonamentul tău, în adminul site-ului); site-ul trebuie
+să aibă cheia de preluare.
+
 Pe listă, fiecare site cu domeniu are și **starea** (pingul `GET /_andaxi/ping`
 al CMS-ului, la deschiderea paginii și la 5 minute): *merge*, *în mentenanță*,
 *nu răspunde* sau *fără ping (cod vechi)* — site-ul încă n-a trecut pe CMS.
@@ -565,7 +577,8 @@ Limita pe site: 30 de cereri în 10 minute (apoi 429, cu `Retry-After`). Merge �
     "denumire": "Găzduire și mentenanță", "valoare": 2700, "perioada": "anual", "luni": 12,
     "echivalent_lunar": 225, "urmatoarea_plata": "2027-03-01", "stare": "activ"
   },
-  "contact_email": "contact@exemplu.ro"
+  "contact_email": "contact@exemplu.ro",
+  "pagina_pluginuri": false
 }
 ```
 
@@ -578,7 +591,11 @@ Limita pe site: 30 de cereri în 10 minute (apoi 429, cu `Retry-After`). Merge �
   `denumire` e denumirea abonamentului fără spații la capete, tăiată la 200 de
   caractere („Abonament” dacă e goală): CMS-ul respinge tot răspunsul, cu prețuri
   cu tot, pentru o denumire goală sau mai lungă;
-- `contact_email`: emailul firmei din Setări, sau `null`.
+- `contact_email`: emailul firmei din Setări, sau `null`;
+- `pagina_pluginuri`: comutatorul site-ului (**Pagina «Pluginuri» în adminul
+  site-ului**, coloana `CmsSite.showPluginsPage`, oprit implicit). Tot `format` 1:
+  CMS-ul arată pagina doar cu `true`; un CMS de dinainte lasă câmpul deoparte, iar un
+  CRM de dinainte (fără câmp) înseamnă pagină ascunsă.
 
 În jurnal: `[abonament] preluare <slug> de la <ip>`.
 
@@ -681,7 +698,9 @@ Tot la `npm test`:
   sărit fără PHP);
 - `site-abonament.test.ts`: pe aplicația adevărată (`app.ts`) și o bază SQLite
   temporară — `GET /api/site/abonament` (401, limitele, forma, abonamentul ales, al
-  altui client, perioada și starea), `POST /api/site/cerere-plugin` (415, 413, 400,
+  altui client, perioada și starea, comutatorul `pagina_pluginuri`: oprit implicit,
+  pornit și oprit din `PUT /api/sites/:id`, păstrat la o salvare fără el, valorile
+  care nu sunt boolean refuzate, fără licență nouă), `POST /api/site/cerere-plugin` (415, 413, 400,
   `deja_activ`, task-ul cu toate câmpurile și nevăzut în portal, `deja_cerut`, două
   apăsări deodată, limita de 5 pe zi și cea pe site), emailul scăpat, abonamentul ales
   pe site și câmpurile noi din Site-uri;

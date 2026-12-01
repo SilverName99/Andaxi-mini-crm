@@ -570,6 +570,10 @@ model CmsSite {
   /// altfel site-ul nu primeste niciun abonament.
   subscriptionId String?
   subscription   Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  /// Comutatorul „Pagina «Pluginuri» in adminul site-ului": site-ul arata pagina
+  /// doar cand e pornit (campul pagina_pluginuri din GET /api/site/abonament).
+  /// Oprit implicit, si pentru site-urile existente (coloana noua, fara intrebari la db push).
+  showPluginsPage Boolean @default(false)
   /// Cererile de pluginuri trimise de pe site (task-uri)
   tasks          Task[]
 
