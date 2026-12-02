@@ -154,7 +154,7 @@ test('pluginurile de plata ale unui site: doar cele pornite, din catalog, care n
 
 test('numaratoarea ca pe CMS: doar „pornit” e activ, „se oprește” separat, fara cele interne in total', () => {
   const catalog = catalogCms().pluginuri;
-  // site-ul din raport: 21 pornite + campanii se_opreste + cel intern pornit -> pe CMS „21 active din 30”
+  // site-ul din raport: 21 pornite + campanii se_opreste + cel intern pornit -> pe CMS „21 active din 31”
   const referinta = [
     'catalog', 'magazin', 'plata_stripe', 'plata_euplatesc', 'plata_bt', 'link_plata', 'erp', 'precomenzi', 'oferte_bbd',
     'produse_promo', 'livrare_fan', 'cupoane', 'fidelitate', 'recenzii', 'newsletter', 'blog', 'chat_live',
@@ -164,12 +164,12 @@ test('numaratoarea ca pe CMS: doar „pornit” e activ, „se oprește” separ
   stari.campanii = 'se_opreste';
   stari.migrare_wordpress = 'pornit';
   stari.disparut = 'pornit';
-  assert.equal(catalog.length, 31);
-  assert.deepEqual(numaraPluginuri(stari, catalog), { active: 21, seOpresc: 1, total: 30 });
-  assert.deepEqual(numaraPluginuri({}, catalog), { active: 0, seOpresc: 0, total: 30 });
+  assert.equal(catalog.length, 32);
+  assert.deepEqual(numaraPluginuri(stari, catalog), { active: 21, seOpresc: 1, total: 31 });
+  assert.deepEqual(numaraPluginuri({}, catalog), { active: 0, seOpresc: 0, total: 31 });
   // un plugin marcat neportat nu apare pe pagina CMS-ului, deci nici aici
   const cuNeportat = [...catalog, { cheie: 'nou', intern: false, portat: false }];
-  assert.deepEqual(numaraPluginuri({ nou: 'pornit' }, cuNeportat), { active: 0, seOpresc: 0, total: 30 });
+  assert.deepEqual(numaraPluginuri({ nou: 'pornit' }, cuNeportat), { active: 0, seOpresc: 0, total: 31 });
 });
 
 /* ------------------------------------------------- generatorul catalogului */

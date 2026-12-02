@@ -234,7 +234,7 @@ test('abonamentul pe site, GET /api/site/abonament, POST /api/site/cerere-plugin
       assert.deepEqual(r.json.preturi.reduceri, { lunar: 0, sase_luni: 5, anual: 10 });
       assert.equal(r.json.preturi.pluginuri.magazin, 60);
       assert.equal(r.json.preturi.pluginuri.migrare_wordpress, undefined, 'internele niciodata');
-      assert.equal(Object.keys(r.json.preturi.pluginuri).length, 30);
+      assert.equal(Object.keys(r.json.preturi.pluginuri).length, 31);
       assert.equal(r.json.preturi.pluginuri.cadouri_checkout, 8);
       assert.equal(r.json.preturi.actualizat_la, null);
       assert.equal(r.json.abonament, null);

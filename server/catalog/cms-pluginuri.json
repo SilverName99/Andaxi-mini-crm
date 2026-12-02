@@ -3,8 +3,8 @@
     "sursa": {
         "repo": "SilverName99/andaxi-cms",
         "ramura": "claude/etapa1-cod-comun",
-        "commit": "465a777",
-        "generat_la": "2026-12-02T13:42:44Z"
+        "commit": "bd87147",
+        "generat_la": "2026-12-02T19:58:35Z"
     },
     "categorii": [
         {
@@ -282,6 +282,26 @@
                 "Clientul alege lotul înainte să pună produsul în coș.",
                 "Ofertele apar și într-un panou „Oferte” pe site.",
                 "Vinzi stocul care expiră în loc să-l arunci."
+            ]
+        },
+        {
+            "cheie": "sertar_oferte",
+            "nume": "Sertar lateral „Oferte”",
+            "descriere": "Sertarul de pe marginea site-ului, cu produsele la preț redus (și loturile BBD, cu pluginul lor) sau cu cadourile pe praguri și cât mai are clientul de adăugat; pornit sau oprit, cu titlul, butonul și numărul de produse alese în admin.",
+            "necesita": [
+                "magazin"
+            ],
+            "bani": false,
+            "intern": false,
+            "client": false,
+            "portat": true,
+            "categorie": "produse",
+            "scurt": "Un sertar pe marginea site-ului, cu ofertele sau cu cadourile pe praguri.",
+            "ce_poti_face": [
+                "Arăți pe orice pagină un sertar cu produsele la preț redus, cu prețul vechi tăiat.",
+                "Sau arăți cadourile pe praguri și cât mai are clientul de adăugat până la fiecare.",
+                "Alegi titlul, textul butonului și câte produse apar.",
+                "Îl pornești sau îl oprești dintr-o bifă."
             ]
         },
         {

@@ -68,7 +68,7 @@ Se schimbă din **Setări → Prețuri pluginuri CMS → Deschide prețurile**
   Cele **făcute pentru un client** au preț și se arată ca oricare altul;
 - **Cât ar plăti fiecare site la prețurile de listă** (sub editor; alături de el
   doar pe ecranele foarte late, de la 1600 px; pe telefon câte un bloc pe site):
-  pentru fiecare site, câte pluginuri are active („21 din 30”, plus „1 se oprește”
+  pentru fiecare site, câte pluginuri are active („21 din 31”, plus „1 se oprește”
   dacă e cazul, numărate ca mai jos), lista pe lună și echivalentul lunar la 6 luni
   și anual, plus abonamentul ales pentru site. Se recalculează pe loc, din prețurile
   încă nesalvate;
@@ -83,7 +83,7 @@ plata_euplatesc 5, plata_bt 5, link_plata 5, erp 10, cupoane 5, fidelitate 10,
 recenzii 5, precomenzi 5, oferte_bbd 8, produse_promo 5, pachete_produse 5,
 conturi_clienti 8, blog 5, newsletter 10, automatizari 8, chat_live 3, donatii 10,
 membri 15, cereri_oferta 5, fisiere_cloud 15, concurenta 15, manechin 10,
-acorduri_gdpr 8, campanii 8, cadouri_checkout 8, statistici 8 (toate pluginurile
+acorduri_gdpr 8, campanii 8, cadouri_checkout 8, statistici 8, sertar_oferte 0 — gratuit (toate pluginurile
 publice: 289 €, cu baza 339 €/lună). Setul de referință de 21 de pluginuri (testat
 în `preturi-cms.test.ts`) face 200 € + baza 50 = **250 €/lună**.
 
@@ -350,7 +350,7 @@ schimba după prima licență) și notițe. Click pe un site → **Pluginuri și
   Setări → Prețuri pluginuri CMS): activ = doar **Pornit**; cele care **se opresc**
   nu sunt active și se arată separat; cele interne ANDAXI (`migrare_wordpress`) nu
   intră nici în total. Ex.: 21 pornite, 1 care se oprește și cel intern pornit, cu
-  un catalog de 31 → „21 active din 30 · 1 se oprește” (pe CMS: 21 din 30);
+  un catalog de 32 → „21 active din 31 · 1 se oprește” (pe CMS: 21 din 31);
 - fiecare plugin din catalogul CMS-ului, cu starea lui: **Pornit**, **Se oprește**
   (nu începe nimic nou, termină ce e în curs) sau **Oprit** (dispare de pe site;
   datele nu se șterg). Pluginurile care ating bani se trec întâi pe „Se oprește”,
@@ -691,7 +691,7 @@ nou din catalog fără preț implicit apare „Fără preț” până îi pui un
 Tot la `npm test`:
 
 - `preturi-cms.test.ts`: fiecare plugin din catalog are un preț implicit (cel intern
-  0 și niciodată în afara CRM-ului), numărarea ca pe CMS (21 active din 30 · 1 se
+  0 și niciodată în afara CRM-ului), numărarea ca pe CMS (21 active din 31 · 1 se
   oprește), setul de referință (21 de pluginuri + baza = 250 €),
   exemplele regulii R, prețurile schimbate și cele lipsă, categoriile de rezervă și
   generatorul catalogului (`catalog-cms.php`, cu un `config/plugins.php` de probă;

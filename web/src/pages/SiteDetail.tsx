@@ -54,6 +54,7 @@ const ASEZARE: Record<string, { grup: Grup; iconita: LucideIcon }> = {
   oferte_bbd: { grup: 'Magazin & plăți', iconita: Tag },
   produse_promo: { grup: 'Magazin & plăți', iconita: Gift },
   pachete_produse: { grup: 'Magazin & plăți', iconita: Boxes },
+  sertar_oferte: { grup: 'Magazin & plăți', iconita: Tag },
   cereri_oferta: { grup: 'Magazin & plăți', iconita: FileQuestion },
   livrare_fan: { grup: 'Livrare', iconita: Truck },
   cupoane: { grup: 'Marketing', iconita: Ticket },
