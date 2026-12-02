@@ -2,9 +2,9 @@
     "_despre": "Copie a catalogului din andaxi-cms/config/plugins.php. Nu se editează de mână: php server/scripts/catalog-cms.php <andaxi-cms> > server/catalog/cms-pluginuri.json",
     "sursa": {
         "repo": "SilverName99/andaxi-cms",
-        "ramura": "claude/integrare-pluginuri",
-        "commit": "79ec1df",
-        "generat_la": "2026-11-30T14:07:55Z"
+        "ramura": "claude/etapa1-cod-comun",
+        "commit": "465a777",
+        "generat_la": "2026-12-02T13:42:44Z"
     },
     "categorii": [
         {
@@ -562,6 +562,26 @@
                 "Bannerul de sus și insignele de pe produse apar la data de început.",
                 "Pagina campaniei se arată o dată pe vizită.",
                 "Totul dispare singur la data de sfârșit."
+            ]
+        },
+        {
+            "cheie": "cadouri_checkout",
+            "nume": "Cadouri în Checkout",
+            "descriere": "Cadouri pe care clientul le alege singur în coș sau în checkout, deblocate de valoarea comenzii: un produs sau un pachet de produse, la preț 0 pe comandă și pe factură, scăzute din stoc.",
+            "necesita": [
+                "magazin"
+            ],
+            "bani": false,
+            "intern": false,
+            "client": false,
+            "portat": true,
+            "categorie": "clienti",
+            "scurt": "Clientul alege un cadou în coș când comanda trece de un prag.",
+            "ce_poti_face": [
+                "Faci cadouri dintr-un produs sau din mai multe, cu poză și descriere.",
+                "Pui pentru fiecare cadou suma de la care se deblochează.",
+                "În coș, clientul vede cât mai are de adăugat și alege cadoul dintr-un clic.",
+                "Cadoul intră pe comandă și pe factură la preț 0 și iese din stoc."
             ]
         },
         {

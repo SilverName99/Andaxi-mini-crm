@@ -82,8 +82,10 @@ test('preturile pluginurilor: endpoint-ul public si ecranul din CRM', async (t) 
       assert.deepEqual(Object.keys(r.json.detalii), Object.keys(r.json.pluginuri));
       assert.deepEqual(r.json.detalii.catalog, { nume: 'Catalog produse', categorie: 'produse' });
       assert.deepEqual(r.json.detalii.automatizari, { nume: 'Automatizări newsletter', categorie: 'clienti' });
+      assert.deepEqual(r.json.detalii.cadouri_checkout, { nume: 'Cadouri în Checkout', categorie: 'clienti' });
+      assert.equal(r.json.pluginuri.cadouri_checkout, 8);
       assert.equal(r.json.pluginuri.fisiere_cloud, 15, 'cele facute pentru un client apar ca oricare altul');
-      assert.equal(Object.values(r.json.pluginuri as Record<string, number>).reduce((a, b) => a + b, 0), 281);
+      assert.equal(Object.values(r.json.pluginuri as Record<string, number>).reduce((a, b) => a + b, 0), 289);
       assert.ok(!r.text.includes('migrare_wordpress'));
     });
 
@@ -151,14 +153,18 @@ test('preturile pluginurilor: endpoint-ul public si ecranul din CRM', async (t) 
       assert.deepEqual(r.json.reduceri, { sase_luni: 5, anual: 10 });
       assert.equal(r.json.actualizatLa, null);
       assert.deepEqual(r.json.categorii.map((c: { cheie: string }) => c.cheie), ['produse', 'plati', 'clienti', 'continut', 'analiza']);
-      assert.equal(r.json.pluginuri.length, 30);
+      assert.equal(r.json.pluginuri.length, 31);
       assert.deepEqual(r.json.pluginuri.find((p: { cheie: string }) => p.cheie === 'manechin'), {
         cheie: 'manechin', nume: 'Manechin', categorie: 'produse', intern: false, client: true, bani: false,
         pret: 10, pretImplicit: 10, personalizat: false,
       });
+      assert.deepEqual(r.json.pluginuri.find((p: { cheie: string }) => p.cheie === 'cadouri_checkout'), {
+        cheie: 'cadouri_checkout', nume: 'Cadouri în Checkout', categorie: 'clienti', intern: false, client: false, bani: false,
+        pret: 8, pretImplicit: 8, personalizat: false,
+      });
       assert.equal(r.json.pluginuri.find((p: { cheie: string }) => p.cheie === 'migrare_wordpress').intern, true);
-      // numarate ca pe CMS: 29 fara cel intern; „se oprește” nu e activ; cel intern nu se numara
-      assert.equal(r.json.pluginuriTotal, 29);
+      // numarate ca pe CMS: 30 fara cel intern; „se oprește” nu e activ; cel intern nu se numara
+      assert.equal(r.json.pluginuriTotal, 30);
       const [gol, demo] = r.json.siteuri;
       assert.deepEqual(gol, {
         id: gol.id, name: 'Gol', slug: 'gol', pluginuriActive: 0, pluginuriSeOpresc: 0, pornite: [], totalLista: 50, subscription: null,

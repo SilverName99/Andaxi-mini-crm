@@ -245,10 +245,13 @@ test('preluarea licentei: re-semnare la salvare, cheia site-ului, autentificare,
     });
 
     await t.test('un plugin bifat in CRM ajunge la urmatoarea preluare', async () => {
-      await cere('PUT', `/api/sites/${site.id}`, { plugins: { catalog: 'pornit', recenzii: 'pornit', blog: 'pornit', campanii: 'pornit' } });
+      await cere('PUT', `/api/sites/${site.id}`, {
+        plugins: { catalog: 'pornit', magazin: 'pornit', recenzii: 'pornit', blog: 'pornit', campanii: 'pornit', cadouri_checkout: 'pornit' },
+      });
       const r = await preia(cheieSite);
       assert.equal(r.json.versiune, 14);
       assert.equal(r.json.pluginuri.campanii, 'pornit');
+      assert.equal(r.json.pluginuri.cadouri_checkout, 'pornit');
     });
 
     await t.test('un site fara licenta: 404', async () => {

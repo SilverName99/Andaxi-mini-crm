@@ -62,6 +62,7 @@ const ASEZARE: Record<string, { grup: Grup; iconita: LucideIcon }> = {
   newsletter: { grup: 'Marketing', iconita: Mail },
   campanii: { grup: 'Marketing', iconita: Megaphone },
   automatizari: { grup: 'Marketing', iconita: Workflow },
+  cadouri_checkout: { grup: 'Marketing', iconita: Gift },
   blog: { grup: 'Conținut', iconita: Newspaper },
   chat_live: { grup: 'Conținut', iconita: MessageCircle },
   conturi_clienti: { grup: 'Clienți', iconita: UserCircle },

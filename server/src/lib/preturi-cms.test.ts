@@ -74,8 +74,8 @@ test('setul de referinta: 21 de pluginuri = 200 €, plus baza 50 = 250 €/luna
     anual: { total: 2700, echivalent: 225 },
     faraPret: [],
   });
-  // toate pluginurile publice: 50 + 281
-  assert.equal(totalLista(catalog.pluginuri.map((p) => p.cheie), s), 331);
+  // toate pluginurile publice: 50 + 289
+  assert.equal(totalLista(catalog.pluginuri.map((p) => p.cheie), s), 339);
   assert.equal(totalLista([], s), 50, 'un site fara pluginuri plateste doar baza');
 });
 
@@ -154,7 +154,7 @@ test('pluginurile de plata ale unui site: doar cele pornite, din catalog, care n
 
 test('numaratoarea ca pe CMS: doar „pornit” e activ, „se oprește” separat, fara cele interne in total', () => {
   const catalog = catalogCms().pluginuri;
-  // site-ul din raport: 21 pornite + campanii se_opreste + cel intern pornit -> pe CMS „21 active din 29”
+  // site-ul din raport: 21 pornite + campanii se_opreste + cel intern pornit -> pe CMS „21 active din 30”
   const referinta = [
     'catalog', 'magazin', 'plata_stripe', 'plata_euplatesc', 'plata_bt', 'link_plata', 'erp', 'precomenzi', 'oferte_bbd',
     'produse_promo', 'livrare_fan', 'cupoane', 'fidelitate', 'recenzii', 'newsletter', 'blog', 'chat_live',
@@ -164,12 +164,12 @@ test('numaratoarea ca pe CMS: doar „pornit” e activ, „se oprește” separ
   stari.campanii = 'se_opreste';
   stari.migrare_wordpress = 'pornit';
   stari.disparut = 'pornit';
-  assert.equal(catalog.length, 30);
-  assert.deepEqual(numaraPluginuri(stari, catalog), { active: 21, seOpresc: 1, total: 29 });
-  assert.deepEqual(numaraPluginuri({}, catalog), { active: 0, seOpresc: 0, total: 29 });
+  assert.equal(catalog.length, 31);
+  assert.deepEqual(numaraPluginuri(stari, catalog), { active: 21, seOpresc: 1, total: 30 });
+  assert.deepEqual(numaraPluginuri({}, catalog), { active: 0, seOpresc: 0, total: 30 });
   // un plugin marcat neportat nu apare pe pagina CMS-ului, deci nici aici
   const cuNeportat = [...catalog, { cheie: 'nou', intern: false, portat: false }];
-  assert.deepEqual(numaraPluginuri({ nou: 'pornit' }, cuNeportat), { active: 0, seOpresc: 0, total: 29 });
+  assert.deepEqual(numaraPluginuri({ nou: 'pornit' }, cuNeportat), { active: 0, seOpresc: 0, total: 30 });
 });
 
 /* ------------------------------------------------- generatorul catalogului */

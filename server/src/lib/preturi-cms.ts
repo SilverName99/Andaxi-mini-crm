@@ -51,6 +51,7 @@ export const PRETURI_IMPLICITE: Readonly<Record<string, number>> = Object.freeze
   manechin: 10,
   acorduri_gdpr: 8,
   campanii: 8,
+  cadouri_checkout: 8,
   statistici: 8,
   // intern: nu se arata si nu se factureaza niciodata
   migrare_wordpress: 0,
@@ -88,6 +89,7 @@ export const CATEGORIE_IMPLICITA: Readonly<Record<string, string>> = Object.free
   automatizari: 'clienti',
   chat_live: 'clienti',
   campanii: 'clienti',
+  cadouri_checkout: 'clienti',
   blog: 'continut',
   donatii: 'continut',
   membri: 'continut',
